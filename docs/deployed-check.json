@@ -1,0 +1,60 @@
+{
+  "url": "https://nesibeay.github.io/the-last-escape/",
+  "date": "2026-12-22T14:14:16.401Z",
+  "results": [
+    {
+      "viewport": "390x844",
+      "tag": "phone-portrait",
+      "ok": false,
+      "checks": {
+        "loadMs": 5660,
+        "status": 200,
+        "touchMoved": true,
+        "actButton": true,
+        "firstKeySeconds": 2.4,
+        "l1Won": true,
+        "l1Seconds": 16,
+        "serviceWorker": true,
+        "consoleErrors": 0
+      },
+      "errors": []
+    },
+    {
+      "viewport": "844x390",
+      "tag": "phone-landscape",
+      "ok": true,
+      "checks": {
+        "loadMs": 2757,
+        "status": 200,
+        "touchMoved": true,
+        "actButton": true,
+        "firstKeySeconds": 2.4,
+        "l1Won": true,
+        "l1Seconds": 16,
+        "serviceWorker": true,
+        "consoleErrors": 0
+      },
+      "errors": []
+    },
+    {
+      "viewport": "1280x720",
+      "tag": "desktop",
+      "ok": true,
+      "checks": {
+        "loadMs": 2118,
+        "status": 200,
+        "keyboardMoved": true,
+        "firstKeySeconds": 2.4,
+        "l1Won": true,
+        "l1Seconds": 16,
+        "serviceWorker": true,
+        "http:manifest.webmanifest": 200,
+        "http:assets/og.png": 200,
+        "http:assets/icons/icon-512.png": 200,
+        "http:qr/the-last-escape-qr.png": 200,
+        "consoleErrors": 0
+      },
+      "errors": []
+    }
+  ]
+}

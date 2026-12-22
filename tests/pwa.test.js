@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { listFiles } from '../tools/build-sw.mjs';
+import { listFiles, moduleLinks } from '../tools/build-sw.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -42,4 +42,10 @@ test('pwa: no absolute asset paths in css or src', () => {
     assert.doesNotMatch(src, /url\(\s*['"]?\/(?!\/)/, `${f} has an absolute css url()`);
     assert.doesNotMatch(src, /(?:fetch|import)\(\s*['"]\/[^/]/, `${f} has an absolute fetch/import`);
   }
+});
+
+test('pwa: index.html preloads every module (run `npm run sw` if this fails)', () => {
+  const m = read('index.html').match(/<!-- modulepreload:start[^>]*-->\n([\s\S]*?)\n<!-- modulepreload:end -->/);
+  assert.ok(m, 'modulepreload block missing');
+  assert.equal(m[1], moduleLinks());
 });
