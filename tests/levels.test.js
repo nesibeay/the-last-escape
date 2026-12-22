@@ -8,7 +8,7 @@ test('there are 20 levels in 4 acts of 5; levels 1-3 are playable, 4-20 are conc
   assert.equal(LEVELS.length, 20);
   assert.equal(ACTS.length, 4);
   for (const act of ACTS) assert.equal(LEVELS.filter((l) => l.act === act.id).length, 5);
-  assert.deepEqual(PLAYABLE.map((l) => l.id), [1]); // L2, L3 arrive with the levels commit
+  assert.deepEqual(PLAYABLE.map((l) => l.id), [1, 2, 3]);
   assert.ok(LEVELS.every((l) => l.name && l.actName));
 });
 

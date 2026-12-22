@@ -1,5 +1,7 @@
 // Registry of all 20 levels. Levels 1-3 are playable; the rest are concept silhouettes on the select screen.
 import l1 from './l1.js';
+import l2 from './l2.js';
+import l3 from './l3.js';
 
 export const ACTS = [
   { id: 1, name: 'Cells', blurb: 'Patrol and hiding' },
@@ -15,7 +17,7 @@ const TITLES = [
   ['Two Lanterns', 4], ['The Watchtower', 4], ["The Warden's Study", 4], ['The Gate House', 4], ['Daybreak', 4],
 ];
 
-const DEFS = { 1: l1 };
+const DEFS = { 1: l1, 2: l2, 3: l3 };
 
 export const LEVELS = TITLES.map(([name, act], i) => ({
   id: i + 1,

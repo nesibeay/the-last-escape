@@ -8,7 +8,7 @@ import { drawDebugWorld } from './render/debug.js';
 import { drawMechanicsView } from './render/mechview.js';
 import { Hud } from './ui/hud.js';
 import { Screens } from './ui/screens.js';
-import { LEVELS, getLevel } from './levels/index.js';
+import { LEVELS, PLAYABLE, getLevel } from './levels/index.js';
 import { save } from './save.js';
 
 export class Game {
@@ -17,14 +17,15 @@ export class Game {
     this.ctx = this.canvas.getContext('2d');
     this.input = new Input(dom.touch);
     this.cam = new Camera(CONFIG.camera);
-    this.hud = new Hud(dom.hud, { mute: () => this.toggleMute(), pause: () => this.togglePause() });
-    this.screens = new Screens(dom.screens, { end: (a) => this.onEndAction(a) });
+    this.hud = new Hud(dom.hud, { mute: () => this.toggleMute(), pause: () => this.togglePause(), action: (a) => this.onAction(a) });
+    this.screens = new Screens(dom.screens, { action: (a, d) => this.onAction(a, d) });
     this.params = new URLSearchParams(location.search);
     this.debug = this.params.has('debug');
     this.sim = null;
     this.levelId = 1;
     this.attempts = 0;
-    this.mode = 'play'; // 'play' | 'end'
+    this.mode = 'title'; // 'title' | 'select' | 'journal' | 'play' | 'end'
+    this.returnTo = 'title';
     this.paused = false;
     this.acc = 0;
     this.last = performance.now();
@@ -35,8 +36,11 @@ export class Game {
     this.input.onCommand = (c) => this.onCommand(c);
     this.input.touch.onTap = () => this.skipCaught();
     dom.canvas.addEventListener('pointerdown', () => this.skipCaught());
-    window.addEventListener('resize', () => this.resize());
-    window.addEventListener('blur', () => this.sim && this.mode === 'play' && !this.paused && this.togglePause());
+    window.addEventListener('resize', () => {
+      this.resize();
+      this.screens.relayout();
+    });
+    window.addEventListener('blur', () => this.mode === 'play' && !this.paused && this.togglePause());
     this.hud.setMuted(save.data.muted);
   }
 
@@ -46,9 +50,44 @@ export class Game {
   }
 
   start() {
-    this.startLevel(Number(this.params.get('level')) || 1);
+    const lvl = Number(this.params.get('level'));
+    this.level = this.parsedLevel(1);
+    this.sim = new Sim(this.level);
+    this.resize();
+    if (lvl && getLevel(lvl)?.playable) this.startLevel(lvl);
+    else this.showTitle();
     this.last = performance.now();
     requestAnimationFrame((t) => this.frame(t));
+  }
+
+  setUi(playing) {
+    this.hud.show(playing);
+    this.input.touch.root.classList.toggle('off', !playing);
+  }
+
+  showTitle() {
+    this.mode = 'title';
+    this.setUi(false);
+    this.paused = false;
+    this.hud.setPaused(false);
+    this.screens.showTitle({ muted: save.data.muted, hasQr: true });
+  }
+
+  showSelect() {
+    this.mode = 'select';
+    this.setUi(false);
+    this.screens.showSelect();
+  }
+
+  showJournal(from) {
+    this.returnTo = from ?? this.mode;
+    this.mode = 'journal';
+    this.setUi(false);
+    this.screens.showJournal();
+  }
+
+  nextUnfinished() {
+    return (PLAYABLE.find((l) => !save.level(l.id).done) ?? PLAYABLE[0]).id;
   }
 
   startLevel(id, { retry = false } = {}) {
@@ -65,7 +104,7 @@ export class Game {
     this.moved = 0;
     this.acc = 0;
     this.hud.reset(this.level.keys.length);
-    this.hud.show(true);
+    this.setUi(true);
     this.input.touch.setSqueakVisible(this.level.milo);
     this.resize();
     this.cam.snap(this.sim.alex.x, this.sim.alex.y, this.sim.w, this.sim.h);
@@ -93,7 +132,7 @@ export class Game {
   onCommand(c) {
     if (c === 'confirm') this.skipCaught();
     if (c === 'restart' && this.mode === 'play') this.restart();
-    else if (c === 'pause' && this.mode === 'play') this.togglePause();
+    else if ((c === 'pause' || c === 'back') && this.mode === 'play') this.togglePause();
     else if (c === 'mute') this.toggleMute();
     else if (c === 'mechanics') this.debug = !this.debug;
   }
@@ -110,17 +149,28 @@ export class Game {
     this.input.keyboard.reset();
   }
 
-  onEndAction(a) {
-    if (a === 'retry') this.startLevel(this.levelId, { retry: true });
-    else if (a === 'next') this.startLevel(this.levelId + 1);
-    else if (a === 'levels') this.startLevel(this.levelId, { retry: true });
+  onAction(a, data = {}) {
+    switch (a) {
+      case 'play': this.startLevel(this.nextUnfinished()); break;
+      case 'level': this.startLevel(Number(data.id)); break;
+      case 'levels': this.paused = false; this.hud.setPaused(false); this.showSelect(); break;
+      case 'journal': this.showJournal(); break;
+      case 'back': this.returnTo === 'select' ? this.showSelect() : this.showTitle(); break;
+      case 'title': this.showTitle(); break;
+      case 'mute': this.toggleMute(); if (this.mode === 'title') this.screens.showTitle({ muted: save.data.muted, hasQr: true }); break;
+      case 'retry': this.startLevel(this.levelId, { retry: true }); break;
+      case 'next': this.startLevel(this.levelId + 1); break;
+      case 'resume': this.togglePause(); break;
+      case 'restart': this.paused = false; this.hud.setPaused(false); this.restart(); break;
+      default:
+    }
   }
 
   frame(now) {
     const real = Math.min((now - this.last) / 1000, CONFIG.maxFrameTime);
     this.last = now;
     if (this.mode === 'play' && this.sim.phase === 'caught' && this.sim.restartReady) this.restart();
-    if (!this.paused && this.mode !== 'end') {
+    if (!this.paused && this.mode === 'play') {
       this.acc += real;
       while (this.acc >= CONFIG.dt) {
         const before = this.sim.phase;

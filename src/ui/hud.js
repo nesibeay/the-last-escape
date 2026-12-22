@@ -18,7 +18,7 @@ export class Hud {
       <div class="banner" role="status"></div>
       <div class="prompt" role="status"></div>
       <div class="note" role="status"><b></b><span></span></div>
-      <div class="pausecard" hidden><h2>Paused</h2><p>Tap or press P to continue</p></div>`;
+      <div class="pausecard" hidden><h2>Paused</h2><p>Press P or tap Resume</p><div class="row"><button class="btn primary" data-a="resume" type="button">Resume</button><button class="btn" data-a="restart" type="button">Restart</button><button class="btn ghost" data-a="levels" type="button">Levels</button></div></div>`;
     this.keyIcons = [...root.querySelectorAll('.ki')];
     this.count = root.querySelector('.kc');
     this.flash = root.querySelector('.flash');
@@ -30,7 +30,10 @@ export class Hud {
     this.pauseBtn = root.querySelector('.pause');
     this.muteBtn.addEventListener('click', () => handlers.mute());
     this.pauseBtn.addEventListener('click', () => handlers.pause());
-    this.pauseCard.addEventListener('click', () => handlers.pause());
+    this.pauseCard.addEventListener('click', (e) => {
+      const a = e.target.closest('[data-a]')?.dataset.a;
+      if (a) handlers.action(a);
+    });
     this.timers = {};
     this.total = 3;
     this.keys = 0;
