@@ -1,0 +1,25 @@
+{
+  "name": "the-last-escape",
+  "version": "1.0.0",
+  "description": "A top-down 2D stealth-maze game where light is the guard's eyes.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\"",
+    "dev": "node tools/serve.mjs",
+    "lint:palette": "node tools/lint-palette.mjs",
+    "shots": "node tools/shots.mjs",
+    "qr": "node tools/qr.mjs",
+    "fonts": "node tools/copy-fonts.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "sw": "node tools/build-sw.mjs",
+    "check:deployed": "node tools/check-deployed.mjs",
+    "demo": "node tools/record-demo.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "playwright": "^1.66.1",
+    "qrcode": "^1.5.4"
+  }
+}
