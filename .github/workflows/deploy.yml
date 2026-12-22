@@ -48,5 +48,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      - name: Let the artifact index settle (deploy-pages sometimes races the upload)
+        run: sleep 20
       - id: deployment
         uses: actions/deploy-pages@v4
