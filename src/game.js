@@ -4,7 +4,7 @@ import { Sim } from './sim/sim.js';
 import { parseLevel } from './sim/grid.js';
 import { Input } from './input/input.js';
 import { Camera } from './render/camera.js';
-import { drawDebugWorld } from './render/debug.js';
+import { Renderer } from './render/renderer.js';
 import { drawMechanicsView } from './render/mechview.js';
 import { Hud } from './ui/hud.js';
 import { Screens } from './ui/screens.js';
@@ -17,6 +17,7 @@ export class Game {
     this.ctx = this.canvas.getContext('2d');
     this.input = new Input(dom.touch);
     this.cam = new Camera(CONFIG.camera);
+    this.renderer = new Renderer();
     this.hud = new Hud(dom.hud, { mute: () => this.toggleMute(), pause: () => this.togglePause(), action: (a) => this.onAction(a) });
     this.screens = new Screens(dom.screens, { action: (a, d) => this.onAction(a, d) });
     this.params = new URLSearchParams(location.search);
@@ -53,6 +54,7 @@ export class Game {
     const lvl = Number(this.params.get('level'));
     this.level = this.parsedLevel(1);
     this.sim = new Sim(this.level);
+    this.renderer.setLevel(this.sim);
     this.resize();
     if (lvl && getLevel(lvl)?.playable) this.startLevel(lvl);
     else this.showTitle();
@@ -101,6 +103,7 @@ export class Game {
     save.addAttempt(id);
     this.level = this.parsedLevel(id);
     this.sim = new Sim(this.level);
+    this.renderer.setLevel(this.sim);
     this.moved = 0;
     this.acc = 0;
     this.hud.reset(this.level.keys.length);
@@ -184,12 +187,13 @@ export class Game {
     this.cam.update(real, a.x, a.y, this.sim.w, this.sim.h, this.sim.tick);
     this.updatePrompts();
     this.updateTouchHud();
-    drawDebugWorld(this.ctx, this.sim, this.cam);
+    this.renderer.draw(this.ctx, this.sim, this.cam, this);
     if (this.debug) drawMechanicsView(this.ctx, this.sim, this.cam, this.log);
     requestAnimationFrame((t) => this.frame(t));
   }
 
   onEvent(e) {
+    this.renderer.onEvent(e);
     this.log.push(e);
     if (this.log.length > 200) this.log.shift();
     switch (e.type) {

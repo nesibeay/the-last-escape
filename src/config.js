@@ -81,7 +81,7 @@ export const CONFIG = Object.freeze({
   },
 
   render: {
-    ambientDark: 0.8, // darkness alpha where no light reaches
+    ambientDark: 0.76, // darkness alpha where no light reaches
     lightBands: 4,
     bandStrength: 0.55,
     lightmapScale: 8, // lightmap pixels per tile
