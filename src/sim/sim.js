@@ -6,9 +6,10 @@ import { createAlex, updateAlex } from './alex.js';
 import { createObjectives, createStats, updateObjectives } from './objectives.js';
 import { createWarden, updateWarden } from './warden.js';
 import { computeTorchMasks, recomputeLit } from './light.js';
+import { createAct, createMilo, createFlags, updateInteract } from './interact.js';
 
 // Fields that change while playing (everything else is static level data / config).
-const DYNAMIC = ['tiles', 'alex', 'rngState', 'obj', 'stats', 'warden', 'torches', 'lit'];
+const DYNAMIC = ['tiles', 'alex', 'rngState', 'obj', 'stats', 'warden', 'torches', 'lit', 'act', 'milo', 'flags', 'chest'];
 
 export class Sim {
   constructor(levelDef, opts = {}) {
@@ -36,6 +37,10 @@ export class Sim {
     this.torchMasks = computeTorchMasks(L, this.tiles, this.cfg.torch.lightRadius);
     this.lit = new Uint8Array(L.w * L.h);
     recomputeLit(this);
+    this.act = createAct();
+    this.milo = createMilo(L.start);
+    this.flags = createFlags();
+    this.chest = { opened: false };
   }
 
   emit(type, data) {
@@ -62,6 +67,7 @@ export class Sim {
     this.t += dt;
     updateAlex(this, input, dt);
     updateObjectives(this, dt);
+    updateInteract(this, input, dt);
     updateWarden(this, dt);
   }
 

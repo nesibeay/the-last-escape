@@ -69,3 +69,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0D0A1A; col
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--woodDark); }
 .btn.primary { background: var(--torch); }
 .btn.ghost { background: var(--cream); }
+
+.note { position: absolute; left: 50%; top: 22%; transform: translate(-50%, 8px) rotate(-1.2deg); width: min(84vw, 420px); padding: 14px 18px; background: var(--cream); color: var(--woodDark); border: 3px solid var(--woodDark); border-radius: 6px; box-shadow: 0 6px 0 var(--void); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; text-align: left; }
+.note b { display: block; font-family: 'Cinzel', Georgia, serif; font-size: 17px; margin-bottom: 4px; color: var(--woodMid); }
+.note span { font-style: italic; font-size: 15px; line-height: 1.35; }
+.note.on { opacity: 1; transform: translate(-50%, 0) rotate(-1.2deg); }

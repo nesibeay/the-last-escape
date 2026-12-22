@@ -133,6 +133,7 @@ export class Game {
     const a = this.sim.alex;
     this.cam.update(real, a.x, a.y, this.sim.w, this.sim.h, this.sim.tick);
     this.updatePrompts();
+    this.updateTouchHud();
     drawDebugWorld(this.ctx, this.sim, this.cam);
     if (this.debug) drawMechanicsView(this.ctx, this.sim, this.cam, this.log);
     requestAnimationFrame((t) => this.frame(t));
@@ -151,6 +152,30 @@ export class Game {
         }
         break;
       }
+      case 'chest': {
+        const n = e.note;
+        if (n) {
+          this.hud.showNote(n.title, n.text, CONFIG.story.noteTime * 1000);
+          save.addJournal(`${this.levelId}.chest`, { level: this.levelId, kind: 'note', title: n.title, text: n.text });
+        }
+        this.hud.say('Chest opened: a star and a note!', 2200);
+        break;
+      }
+      case 'secret':
+        this.hud.say('A stone grinds aside...', 1800);
+        break;
+      case 'hideDenied':
+        this.hud.say(`Can't hide: ${e.why}`, 1500);
+        break;
+      case 'snuff':
+        save.learn('snuff');
+        break;
+      case 'hide':
+        save.learn('hide');
+        break;
+      case 'squeak':
+        save.learn('squeak');
+        break;
       case 'caught':
         this.cam.shake(0.12, 0.5);
         this.hud.say('Back in your cell, Twenty-Seven.', 1200);
@@ -189,6 +214,12 @@ export class Game {
     });
   }
 
+  updateTouchHud() {
+    const s = this.sim;
+    this.input.touch.setActHold(s.act.hold / CONFIG.torch.snuffHold);
+    this.input.touch.setSqueakCooldown(s.milo.cd / CONFIG.milo.cooldown);
+  }
+
   updatePrompts() {
     const a = this.sim.alex;
     if (a.moving) this.moved += CONFIG.alex.speed / 60;
@@ -196,10 +227,19 @@ export class Game {
     if (this.mode !== 'play') return;
     if (!save.learned('move')) {
       this.hud.setPrompt(this.input.touch.enabled ? 'Drag on the left to move' : 'Move with WASD or the arrow keys', 'move');
-    } else if (this.sim.obj.keys === 0 && this.sim.t < 40) {
-      this.hud.setPrompt('Find the 3 keys', 'keys');
-    } else {
+    } else if (this.sim.phase === 'caught') {
       this.hud.setPrompt(null);
+    } else {
+      const k = this.sim.act.nearKind;
+      const touch = this.input.touch.enabled;
+      const act = touch ? 'ACT' : 'Space';
+      if (k === 'leave') this.hud.setPrompt(`${act} to leave`, 'leave');
+      else if (k === 'torch' && !save.learned('snuff')) this.hud.setPrompt(`Hold ${act} to snuff the torch`, 'torch');
+      else if (k === 'hide' && !save.learned('hide')) this.hud.setPrompt(`${act} to hide`, 'hide');
+      else if (k === 'chest') this.hud.setPrompt(`${act} to open`, 'chest');
+      else if (this.level.milo && !save.learned('squeak') && this.sim.t > 4) this.hud.setPrompt(touch ? 'Tap SQUEAK to lure the Warden' : 'Press Q to squeak: Milo lures the Warden', 'squeak');
+      else if (this.sim.obj.keys === 0 && this.sim.t < 40) this.hud.setPrompt('Find the 3 keys', 'keys');
+      else this.hud.setPrompt(null);
     }
   }
 }

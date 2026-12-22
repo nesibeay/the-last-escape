@@ -17,12 +17,14 @@ export class Hud {
       <div class="flash" role="status"></div>
       <div class="banner" role="status"></div>
       <div class="prompt" role="status"></div>
+      <div class="note" role="status"><b></b><span></span></div>
       <div class="pausecard" hidden><h2>Paused</h2><p>Tap or press P to continue</p></div>`;
     this.keyIcons = [...root.querySelectorAll('.ki')];
     this.count = root.querySelector('.kc');
     this.flash = root.querySelector('.flash');
     this.banner = root.querySelector('.banner');
     this.prompt = root.querySelector('.prompt');
+    this.note = root.querySelector('.note');
     this.pauseCard = root.querySelector('.pausecard');
     this.muteBtn = root.querySelector('.mute');
     this.pauseBtn = root.querySelector('.pause');
@@ -52,6 +54,7 @@ export class Hud {
     this.setKeys(0, false);
     this.say('');
     this.flash.classList.remove('on');
+    this.note.classList.remove('on');
     this.setPrompt(null);
     this.root.querySelector('.keys').style.display = '';
   }
@@ -77,6 +80,15 @@ export class Hud {
     this.flash.classList.add('on');
     clearTimeout(this.timers.flash);
     this.timers.flash = setTimeout(() => this.flash.classList.remove('on'), ms);
+  }
+
+  /** Story note card (optional chest). */
+  showNote(title, text, ms) {
+    this.note.querySelector('b').textContent = title;
+    this.note.querySelector('span').textContent = text;
+    this.note.classList.add('on');
+    clearTimeout(this.timers.note);
+    this.timers.note = setTimeout(() => this.note.classList.remove('on'), ms);
   }
 
   say(text, ms = 1600) {

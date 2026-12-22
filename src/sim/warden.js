@@ -3,7 +3,7 @@
 import { DEG } from '../config.js';
 import { losClear } from './los.js';
 import { createNav, ensureField } from './nav.js';
-import { isLitAt } from './light.js';
+import { isLitAt, recomputeLit } from './light.js';
 
 const TAU = Math.PI * 2;
 
@@ -275,7 +275,7 @@ function patrol(sim, W, cfg, dt) {
     W.delay -= dt;
     return;
   }
-  if (sim.relightHook && sim.relightHook(sim, W, dt)) return; // M15: busy relighting a torch
+  if (relightCheck(sim, W, dt)) return; // M15: busy relighting a torch
   if (W.pause > 0) {
     W.pause -= dt;
     const prog = 1 - W.pause / W.pauseMax;
@@ -346,4 +346,47 @@ function investigating(sim, W, cfg, dt) {
     W.want = W.base + Math.sin(TAU * prog) * cfg.searchSwing * DEG;
     if (W.timer <= 0) returnToPatrol(sim, W);
   }
+}
+
+/**
+ * M15: while patrolling, a Warden within 1.5 tiles of an unlit torch stops and relights it after 2 s.
+ * Returns true while he is busy with it.
+ */
+function relightCheck(sim, W, dt) {
+  const cfg = sim.cfg.warden;
+  let best = -1;
+  let bd = Infinity;
+  for (let i = 0; i < sim.torches.length; i++) {
+    if (sim.torches[i].lit) continue;
+    const t = sim.level.torches[i];
+    const dx = t.x + 0.5 - W.x;
+    const dy = t.y + 0.5 - W.y;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    if (d <= cfg.relightRadius && d < bd) {
+      bd = d;
+      best = i;
+    }
+  }
+  if (best < 0) {
+    W.relight = -1;
+    W.relightT = 0;
+    return false;
+  }
+  const t = sim.level.torches[best];
+  if (W.relight !== best) {
+    W.relight = best;
+    W.relightT = 0;
+    sim.emit('relightStart', { idx: best, x: t.x + 0.5, y: t.y + 0.5 });
+  }
+  W.relightT += dt;
+  W.want = Math.atan2(t.y + 0.5 - W.y, t.x + 0.5 - W.x);
+  if (W.relightT >= cfg.relightTime) {
+    sim.torches[best].lit = true;
+    sim.torches[best].relight = 1;
+    recomputeLit(sim);
+    sim.emit('relight', { idx: best, x: t.x + 0.5, y: t.y + 0.5 });
+    W.relight = -1;
+    W.relightT = 0;
+  }
+  return true;
 }

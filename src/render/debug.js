@@ -16,7 +16,8 @@ export function drawDebugWorld(ctx, sim, cam) {
   ctx.fillRect(0, 0, cam.vw, cam.vh);
   for (let y = 0; y < sim.h; y++) {
     for (let x = 0; x < sim.w; x++) {
-      ctx.fillStyle = FILL[sim.tiles[y * sim.w + x]] ?? P.void;
+      const t = sim.tiles[y * sim.w + x];
+      ctx.fillStyle = t === TILE.TORCH && !sim.torches[sim.level.torches.findIndex((q) => q.x === x && q.y === y)].lit ? P.stoneDark : FILL[t] ?? P.void;
       ctx.fillRect(L + x * s, T + y * s, s - 1, s - 1);
     }
   }
@@ -27,6 +28,11 @@ export function drawDebugWorld(ctx, sim, cam) {
     ctx.arc(L + a.x * s, T + a.y * s, s * 0.3, 0, Math.PI * 2);
     ctx.fill();
   }
+  const M = sim.milo;
+  ctx.fillStyle = P.stoneLight;
+  ctx.beginPath();
+  ctx.arc(L + M.x * s, T + M.y * s, s * 0.14, 0, Math.PI * 2);
+  ctx.fill();
   const W = sim.warden;
   if (W) {
     ctx.fillStyle = W.state === 'CHASE' ? P.alert : P.cream;

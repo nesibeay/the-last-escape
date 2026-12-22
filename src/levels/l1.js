@@ -3,14 +3,15 @@
 // Map legend (see src/sim/grid.js):  # wall  . floor  = bars  b bunk  C crate  B barrel  X chest
 //   E exit  Z secret stone  n/s/e/w wall torch (lit)  S start  K key  1-9 Warden waypoints (in order)
 //
-// Shape: a 2-wide ring corridor around two dark rooms. The Warden walks the ring counter-clockwise.
+// Shape: a 2-wide ring corridor around two dark rooms. The Warden walks the ring counter-clockwise,
+// starting at the south-east corner, so he reaches the barred window of the cell about 15 s after the start.
 // The cell (top-left) looks onto the ring through bars; a secret stone in the cell wall opens a chest nook.
 export default {
   id: 1,
   name: 'Cell Block',
   act: 1,
   milo: false,
-  wardenDelay: 6, // seconds the Warden waits before his first patrol, so the player can look around
+  wardenDelay: 0, // he starts at the south-east corner: ~15 s later he crosses the cell's barred window
   // One line of flashback per key (shown for 2.5 s, saved in the Journal).
   flashbacks: [
     'A ring of keys, cold in my palm. Why do my hands know their weight?',
@@ -28,17 +29,17 @@ export default {
   ascii: [
     '########################s##',
     '#b..=....C......C......#..#',
-    '#.S.=.2..............1...K#',
+    '#.S.=.3..............2...K#',
     '#......######n#######..#.C#',
     '##Z##..#.....#......#..####',
     '##.##..w.....#......#..####',
     '##X##..#.....#.........####',
-    '#####.K#............#..####',
+    '#####.K#.....#......#..####',
     '#####........#......e..####',
     '#####..#.....#....K.#.B####',
     '#####C.#.....#......#..####',
     '#####..#######s##.###..####',
-    '#####.3..............4.####',
+    '#####.4..............1.####',
     '#####B......C......C...####',
     '#####################E#####',
   ],

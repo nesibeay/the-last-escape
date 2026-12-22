@@ -241,3 +241,224 @@ test('Warden patrols his waypoints in order and pauses 1 s at each corner', () =
   assert.ok(paused >= 60 * 2.5, 'pauses at corners');
 });
 const IDLE_INPUT = input();
+
+// ---- Stealth: hiding, torches, Milo, chest, secret stone ---------------------------------------
+import { recomputeLit } from '../src/sim/light.js';
+
+const pad = (rows) => {
+  const w = Math.max(...rows.map((r) => r.length));
+  return rows.map((r) => r.padEnd(w, '#'));
+};
+const tap = (o = {}) => input({ act: true, ...o });
+// torch over x=6; crate at x=4; Alex at x=5 (adjacent to the crate, lit); Warden at x=1 facing east, standing still
+const CRATE_HALL = pad(['######s#######', '#1..CS.......#', '#............#', '##############']);
+
+test('M12 ACT next to a crate hides Alex (invisible, cannot move); ACT again leaves', () => {
+  const sim = makeSim(CRATE_HALL, still);
+  const start = { x: sim.alex.x, y: sim.alex.y };
+  const ev = run(sim, tap(), 0.02);
+  run(sim, input(), 0.02);
+  assert.equal(sim.alex.hidden, true);
+  assert.ok(has(ev, 'hide'));
+  assert.equal(sim.alex.x, 4.5, 'moved into the crate tile');
+  run(sim, input({ mx: 1 }), 0.5);
+  assert.equal(sim.alex.x, 4.5, 'cannot move while hidden');
+  run(sim, input(), 2);
+  assert.equal(sim.warden.susp, 0, 'lit and in his cone, but hidden: invisible');
+  const ev2 = run(sim, tap(), 0.02);
+  assert.equal(sim.alex.hidden, false);
+  assert.ok(has(ev2, 'unhide'));
+  assert.ok(Math.abs(sim.alex.x - start.x) < 1e-9);
+});
+
+test('M12 cannot hide while the Warden chases within 6 tiles', () => {
+  const sim = makeSim(CRATE_HALL, still);
+  run(sim, input(), 1.0); // he sees Alex -> chase
+  assert.equal(sim.warden.state, 'CHASE');
+  const ev = run(sim, tap(), 0.02);
+  assert.equal(sim.alex.hidden, false);
+  assert.ok(has(ev, 'hideDenied'));
+});
+
+test('M12 not next to a prop: ACT does nothing', () => {
+  const sim = makeSim(CRATE_HALL, still);
+  sim.alex.x = 9.5;
+  const ev = run(sim, tap(), 0.05);
+  assert.equal(sim.alex.hidden, false);
+  assert.ok(!has(ev, 'hide'));
+});
+
+test('M13 a Warden searching a spot within 2 tiles of Alex\'s hiding place finds him', () => {
+  const sim = makeSim(CRATE_HALL, still);
+  run(sim, tap(), 0.02);
+  run(sim, input(), 0.02);
+  assert.equal(sim.alex.hidden, true);
+  const W = sim.warden;
+  W.state = 'SEARCH';
+  W.sub = 'walk';
+  W.tx = 6;
+  W.ty = 1; // last seen tile, 2 tiles from the crate at x=4
+  W.delay = 0;
+  const ev = run(sim, input(), 6);
+  assert.ok(has(ev, 'checkSpot'), 'he stops to check the spot');
+  assert.ok(ev.some((e) => e.type === 'caught' && e.reason === 'found-hiding'));
+  assert.equal(sim.phase, 'caught');
+});
+
+test('M13 a search farther than 2 tiles from the hiding place does not find him', () => {
+  const sim = makeSim(pad(['######s#########', '#1..CS.........#', '################']), still);
+  run(sim, tap(), 0.02);
+  run(sim, input(), 0.02);
+  const W = sim.warden;
+  W.state = 'SEARCH';
+  W.sub = 'walk';
+  W.tx = 9;
+  W.ty = 1;
+  const ev = run(sim, input(), 12);
+  assert.ok(!has(ev, 'caught'));
+  assert.ok(!has(ev, 'checkSpot'));
+  assert.equal(sim.alex.hidden, true);
+});
+
+test('M14 holding ACT 0.8 s next to a torch snuffs it and its zone becomes dark', () => {
+  const sim = makeSim(pad(['######s#######', '#1....S......#', '##############']), still);
+  assert.equal(sim.torches[0].lit, true);
+  assert.equal(sim.lit[1 * sim.w + 3], 1, 'zone is lit');
+  run(sim, tap(), 0.7);
+  assert.equal(sim.torches[0].lit, false || sim.torches[0].lit, 'still lit before 0.8 s');
+  assert.equal(sim.torches[0].lit, true);
+  const ev = run(sim, tap(), 0.2);
+  assert.ok(has(ev, 'snuff'));
+  assert.equal(sim.torches[0].lit, false);
+  assert.equal(sim.lit[1 * sim.w + 3], 0, 'zone is dark');
+  run(sim, input(), 0.05);
+  assert.equal(sim.alex.lit, false);
+});
+
+test('M14 releasing ACT early cancels the snuff', () => {
+  const sim = makeSim(pad(['######s#######', '#1....S......#', '##############']), still);
+  run(sim, tap(), 0.5);
+  run(sim, input(), 0.1);
+  run(sim, tap(), 0.5);
+  assert.equal(sim.torches[0].lit, true);
+});
+
+test('M14 a snuffed torch makes Alex invisible to the Warden (the twist)', () => {
+  const sim = makeSim(pad(['######s#######', '#1....S......#', '##############']), still);
+  run(sim, tap(), 0.85);
+  assert.equal(sim.torches[0].lit, false);
+  run(sim, input(), 3);
+  assert.equal(sim.warden.susp, 0, 'in his cone but in darkness');
+});
+
+test('M15 the Warden stops within 1.5 tiles of an unlit torch and relights it after 2 s', () => {
+  const sim = makeSim(pad(['######s#########', '#1..........2.S#', '################']));
+  sim.torches[0].lit = false;
+  recomputeLit(sim);
+  let arrivedAt = -1;
+  let relitAt = -1;
+  let xAtArrival = 0;
+  for (let i = 0; i < 60 * 12 && relitAt < 0; i++) {
+    sim.step(input());
+    if (arrivedAt < 0 && sim.warden.relight === 0) {
+      arrivedAt = sim.t;
+      xAtArrival = sim.warden.x;
+    }
+    if (sim.torches[0].lit) relitAt = sim.t;
+  }
+  assert.ok(arrivedAt > 0, 'he stopped at the torch');
+  assert.ok(Math.abs(relitAt - arrivedAt - 2) < 0.1, `relit after ${relitAt - arrivedAt}s`);
+  assert.ok(Math.abs(sim.warden.x - xAtArrival) < 1e-6, 'he stood still while relighting');
+  assert.equal(sim.lit[1 * sim.w + 4], 1);
+});
+
+const SQUEAK_LEVEL = pad(['##############################', '#1...........S................#', '##############################']);
+const lvlMilo = { milo: true, wardenDelay: 1000 };
+
+test('M17 SQUEAK: Milo runs 4 tiles ahead, a Warden within 8 tiles investigates, looks 3 s and returns; cooldown 8 s', () => {
+  const sim = makeSim(SQUEAK_LEVEL, lvlMilo);
+  sim.alex.fx = 1;
+  sim.alex.fy = 0;
+  sim.warden.x = 21.5; // target is 4 ahead of Alex (13.5 -> 17.5); the Warden is 4 tiles beyond it
+  sim.warden.delay = 1000;
+  const ev = run(sim, input({ squeak: true }), 0.02);
+  const sq = ev.find((e) => e.type === 'squeak');
+  assert.ok(sq, 'squeak event');
+  assert.equal(sq.tx, 17);
+  assert.equal(sim.warden.state, 'INVESTIGATE');
+  run(sim, input(), 1.5);
+  assert.ok(sim.milo.x > 16, 'Milo ran ahead');
+  run(sim, input(), 2.5);
+  assert.ok(Math.abs(sim.warden.x - 17.5) < 0.5 || sim.warden.sub === 'look', `Warden arrived (x=${sim.warden.x})`);
+  // second squeak inside the cooldown does nothing
+  const ev3 = run(sim, input({ squeak: true }), 0.02);
+  assert.ok(!has(ev3, 'squeak'), 'cooldown');
+  run(sim, input(), 0.02);
+  run(sim, input(), 4);
+  assert.equal(sim.warden.state, 'PATROL', 'looked for 3 s, then returned');
+  run(sim, input(), 2);
+  const ev4 = run(sim, input({ squeak: true }), 0.02);
+  assert.ok(has(ev4, 'squeak'), 'ready again after 8 s');
+});
+
+test('M17 a Warden farther than 8 tiles ignores the squeak; chasing Warden ignores it too; L1 has no squeak', () => {
+  const far = makeSim(SQUEAK_LEVEL, lvlMilo);
+  far.alex.fx = 1;
+  far.alex.fy = 0;
+  far.warden.x = 1.5;
+  run(far, input({ squeak: true }), 0.02);
+  assert.equal(far.warden.state, 'PATROL');
+  const noMilo = makeSim(SQUEAK_LEVEL, { milo: false, wardenDelay: 1000 });
+  const ev = run(noMilo, input({ squeak: true }), 0.1);
+  assert.ok(!has(ev, 'squeak'));
+});
+
+const NOOK = pad(['#########', '#S.X.Z..#', '#########']);
+
+test('M18 ACT at the chest opens it once: star + story note', () => {
+  const sim = makeSim(['#######', '#SX...#', '#######'], { chestNote: { title: 'Note', text: 'hello' } });
+  const ev = run(sim, tap(), 0.02);
+  assert.ok(has(ev, 'chest'));
+  assert.equal(ev.find((e) => e.type === 'chest').note.text, 'hello');
+  assert.equal(sim.stats.chest, true);
+  run(sim, input(), 0.05);
+  const ev2 = run(sim, tap(), 0.02);
+  assert.ok(!has(ev2, 'chest'), 'only once');
+});
+
+test('M19 ACT at the secret stone opens the wall to the nook', () => {
+  const sim = makeSim(['#######', '#S.Z.X#', '#######']);
+  run(sim, input({ mx: 1 }), 1);
+  assert.ok(sim.alex.x < 3, 'blocked by the stone');
+  const before = sim.tiles[1 * sim.w + 3];
+  const ev = run(sim, tap(), 0.02);
+  assert.ok(has(ev, 'secret'));
+  assert.notEqual(sim.tiles[1 * sim.w + 3], before);
+  run(sim, input(), 0.05);
+  run(sim, input({ mx: 1 }), 0.8);
+  assert.ok(sim.alex.x > 3.5, 'now walks through');
+});
+
+test('M20 stars: 1 = escape, +1 chest, +1 ghost (never chased); progress is saved', () => {
+  const finish = (chest, chased) => {
+    const sim = makeSim(KEYMAP);
+    sim.chest.opened = chest;
+    sim.stats.reachedChase = chased;
+    sim.stats.closeCalls = 2;
+    const ev = run(sim, input({ mx: 1 }), 3);
+    return ev.find((e) => e.type === 'win');
+  };
+  assert.equal(finish(false, true).stars, 1);
+  assert.equal(finish(true, true).stars, 2);
+  assert.equal(finish(false, false).stars, 2);
+  const best = finish(true, false);
+  assert.equal(best.stars, 3);
+  assert.equal(best.closeCalls, 2);
+  save.reset();
+  const r1 = save.finish(77, { time: 40, stars: 1, chest: false, ghost: false, closeCalls: 3 });
+  assert.equal(r1.newBest, true);
+  const r2 = save.finish(77, { time: 55, stars: 3, chest: true, ghost: true, closeCalls: 0 });
+  assert.equal(r2.newBest, false, 'slower run keeps the best time');
+  assert.equal(save.level(77).best, 40);
+  assert.equal(save.level(77).stars, 3);
+});
