@@ -107,3 +107,137 @@ test('M6 touching the unlocked exit completes the level', () => {
   assert.ok(sim.stats.time > 0);
   assert.equal(sim.stats.stars >= 1, true);
 });
+
+// ---- Warden: vision, suspicion, chase, search ------------------------------------------------
+import { save } from '../src/save.js';
+
+const HALL = [
+  '######s######',
+  '#1...S.......#',
+  '#############',
+].map((r) => r.padEnd(13, '#'));
+// A hall with a torch above x=6. Warden stands (wardenDelay) at x=1 facing east; Alex at x=5 is lit.
+const still = { wardenDelay: 1000 };
+const smallLight = { ...CONFIG, torch: { ...CONFIG.torch, lightRadius: 2 } };
+const near = (a, b, eps) => Math.abs(a - b) <= eps;
+
+test('M7 inside the cone AND lit: suspicion rises 0 -> 1 in 0.9 s', () => {
+  const sim = makeSim(HALL, still);
+  assert.equal(sim.alex.x, 5.5);
+  run(sim, input(), 0.45);
+  assert.ok(near(sim.warden.susp, 0.5, 0.03), `suspicion ${sim.warden.susp}`);
+  assert.equal(sim.warden.state, 'SUSPICIOUS');
+  const ev = run(sim, input(), 0.5);
+  assert.equal(sim.warden.state, 'CHASE');
+  assert.ok(has(ev, 'chase'));
+});
+
+test('M7 light is required: in the cone but in darkness he sees nothing; lit but out of the cone too', () => {
+  const dark = makeSim(HALL, still, { config: smallLight });
+  dark.alex.x = 3.5; // inside cone, range and line of sight, but beyond the torch
+  run(dark, input(), 2);
+  assert.equal(dark.warden.susp, 0);
+  const behind = makeSim(['######s######', '#..S.1.......#', '#############'].map((r) => r.padEnd(13, '#')), still);
+  behind.warden.ang = 0; // facing east, Alex is to the west
+  run(behind, input(), 2);
+  assert.equal(behind.warden.susp, 0, 'lit but behind him');
+  const walled = makeSim(['######s#####', '#1..#.S.....#', '############'].map((r) => r.padEnd(13, '#')), still);
+  run(walled, input(), 2);
+  assert.equal(walled.warden.susp, 0, 'a wall blocks sight');
+});
+
+test('M8 leaving the light (or the cone) makes suspicion fall to 0 in 1.5 s; close call is counted', () => {
+  const sim = makeSim(HALL, still, { config: smallLight });
+  run(sim, input(), 0.5);
+  assert.ok(sim.warden.susp > 0.5);
+  sim.alex.x = 3.5; // step into the dark
+  run(sim, input(), 0.3);
+  assert.ok(sim.warden.susp > 0.1 && sim.warden.susp < 0.5, 'falling');
+  const ev = run(sim, input(), 1.4);
+  assert.equal(sim.warden.susp, 0);
+  assert.equal(sim.warden.state, 'PATROL');
+  assert.ok(has(ev, 'closeCall'));
+  assert.equal(sim.stats.closeCalls, 1);
+});
+
+test('M9 suspicion 1 -> CHASE at speed 3.3 (Alex is faster at 3.6) and the ghost star is lost', () => {
+  const sim = makeSim(HALL, still);
+  run(sim, input(), 0.95);
+  assert.equal(sim.warden.state, 'CHASE');
+  assert.equal(sim.stats.reachedChase, true);
+  const x0 = sim.warden.x;
+  run(sim, input(), 0.3);
+  assert.ok(near(sim.warden.x - x0, CONFIG.warden.chaseSpeed * 0.3, 0.12), `moved ${sim.warden.x - x0}`);
+  assert.ok(CONFIG.warden.chaseSpeed < CONFIG.alex.speed);
+});
+
+test('M10 contact (< 0.6 tile) catches Alex: freeze, restart after 1.2 s, attempt counter +1', () => {
+  const sim = makeSim(HALL, still);
+  sim.alex.x = sim.warden.x + 0.5;
+  const ev = run(sim, input(), 0.05);
+  assert.equal(sim.phase, 'caught');
+  assert.ok(has(ev, 'caught'));
+  const px = sim.alex.x;
+  run(sim, input({ mx: 1 }), 0.5);
+  assert.equal(sim.alex.x, px, 'frozen while caught');
+  assert.equal(sim.restartReady, false);
+  const ev2 = run(sim, input(), 0.8);
+  assert.equal(sim.restartReady, true);
+  assert.ok(has(ev2, 'restartReady'));
+  save.reset();
+  const a1 = save.addAttempt(901);
+  const a2 = save.addAttempt(901);
+  assert.equal(a2, a1 + 1);
+  const safe = makeSim(HALL, still);
+  safe.alex.x = safe.warden.x + 0.7; // just outside 0.6
+  run(safe, input(), 0.05);
+  assert.equal(safe.phase, 'play');
+});
+
+test('M11 losing sight for 3 s during a chase -> SEARCH, then he looks around 3 s and returns to PATROL', () => {
+  const sim = makeSim(HALL, still, { config: smallLight });
+  run(sim, input(), 0.95);
+  assert.equal(sim.warden.state, 'CHASE');
+  sim.alex.x = 11.5; // far, dark, out of range
+  run(sim, input(), 2.8);
+  assert.equal(sim.warden.state, 'CHASE', 'still chasing the last seen position');
+  const ev = run(sim, input(), 0.4);
+  assert.equal(sim.warden.state, 'SEARCH');
+  assert.ok(has(ev, 'lostSight'));
+  assert.ok(has(ev, 'search'));
+  const ev2 = run(sim, input(), 3.6);
+  assert.equal(sim.warden.state, 'PATROL');
+  assert.ok(has(ev2, 'patrolResume'));
+});
+
+test('M16 in a dark tile Alex is exposed only within 1.2 tiles of the Warden', () => {
+  const sim = makeSim(HALL, still, { config: smallLight });
+  sim.alex.x = 3.5; // 2.0 tiles away, dark
+  run(sim, input(), 0.05);
+  assert.equal(sim.alex.lit, false);
+  assert.equal(sim.alex.exposed, false, 'dark and far: silhouette');
+  sim.alex.x = 2.6; // 1.1 tiles away, still dark
+  run(sim, input(), 0.05);
+  assert.equal(sim.alex.lit, false);
+  assert.equal(sim.alex.exposed, true, 'inside the lantern core');
+  run(sim, input(), 0.6);
+  assert.ok(sim.warden.susp > 0, 'he notices Alex at point blank');
+});
+
+test('Warden patrols his waypoints in order and pauses 1 s at each corner', () => {
+  const rows = ['#######', '#1...2#', '#.#####', '#3..S.#', '#######'];
+  const sim = makeSim(rows);
+  const visited = [];
+  let paused = 0;
+  let before = 0;
+  for (let i = 0; i < 60 * 40; i++) {
+    sim.step(IDLE_INPUT);
+    const W = sim.warden;
+    if (W.pause > 0) paused += 1;
+    if (before <= 0 && W.pause > 0) visited.push(`${Math.floor(W.x)},${Math.floor(W.y)}`);
+    before = W.pause;
+  }
+  assert.deepEqual(visited.slice(0, 3), ['5,1', '1,3', '1,1']);
+  assert.ok(paused >= 60 * 2.5, 'pauses at corners');
+});
+const IDLE_INPUT = input();

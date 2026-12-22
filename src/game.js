@@ -5,6 +5,7 @@ import { parseLevel } from './sim/grid.js';
 import { Input } from './input/input.js';
 import { Camera } from './render/camera.js';
 import { drawDebugWorld } from './render/debug.js';
+import { drawMechanicsView } from './render/mechview.js';
 import { Hud } from './ui/hud.js';
 import { Screens } from './ui/screens.js';
 import { LEVELS, getLevel } from './levels/index.js';
@@ -32,6 +33,8 @@ export class Game {
     this.parsed = new Map();
 
     this.input.onCommand = (c) => this.onCommand(c);
+    this.input.touch.onTap = () => this.skipCaught();
+    dom.canvas.addEventListener('pointerdown', () => this.skipCaught());
     window.addEventListener('resize', () => this.resize());
     window.addEventListener('blur', () => this.sim && this.mode === 'play' && !this.paused && this.togglePause());
     this.hud.setMuted(save.data.muted);
@@ -81,7 +84,14 @@ export class Game {
     this.hud.paintButtons();
   }
 
+  /** Tap / Enter while caught skips the wait (after the 0.4 s freeze). */
+  skipCaught() {
+    const s = this.sim;
+    if (this.mode === 'play' && s && s.phase === 'caught' && s.caughtT >= CONFIG.caught.freeze) this.restart();
+  }
+
   onCommand(c) {
+    if (c === 'confirm') this.skipCaught();
     if (c === 'restart' && this.mode === 'play') this.restart();
     else if (c === 'pause' && this.mode === 'play') this.togglePause();
     else if (c === 'mute') this.toggleMute();
@@ -109,6 +119,7 @@ export class Game {
   frame(now) {
     const real = Math.min((now - this.last) / 1000, CONFIG.maxFrameTime);
     this.last = now;
+    if (this.mode === 'play' && this.sim.phase === 'caught' && this.sim.restartReady) this.restart();
     if (!this.paused && this.mode !== 'end') {
       this.acc += real;
       while (this.acc >= CONFIG.dt) {
@@ -123,6 +134,7 @@ export class Game {
     this.cam.update(real, a.x, a.y, this.sim.w, this.sim.h, this.sim.tick);
     this.updatePrompts();
     drawDebugWorld(this.ctx, this.sim, this.cam);
+    if (this.debug) drawMechanicsView(this.ctx, this.sim, this.cam, this.log);
     requestAnimationFrame((t) => this.frame(t));
   }
 
@@ -139,6 +151,10 @@ export class Game {
         }
         break;
       }
+      case 'caught':
+        this.cam.shake(0.12, 0.5);
+        this.hud.say('Back in your cell, Twenty-Seven.', 1200);
+        break;
       case 'exitLocked':
         this.hud.say(`Need ${e.need} keys (${e.keys}/${e.need})`);
         break;

@@ -21,8 +21,17 @@ export function drawDebugWorld(ctx, sim, cam) {
     }
   }
   const a = sim.alex;
-  ctx.fillStyle = P.alex;
-  ctx.beginPath();
-  ctx.arc(L + a.x * s, T + a.y * s, s * 0.3, 0, Math.PI * 2);
-  ctx.fill();
+  if (!a.hidden) {
+    ctx.fillStyle = P.alex;
+    ctx.beginPath();
+    ctx.arc(L + a.x * s, T + a.y * s, s * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const W = sim.warden;
+  if (W) {
+    ctx.fillStyle = W.state === 'CHASE' ? P.alert : P.cream;
+    ctx.beginPath();
+    ctx.arc(L + W.x * s, T + W.y * s, s * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }

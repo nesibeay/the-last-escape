@@ -1,12 +1,14 @@
 // The simulation: one deterministic world, advanced in fixed steps. No DOM, no Math.random, no clocks.
-import { CONFIG } from '../config.js';
+import { CONFIG, DEG } from '../config.js';
 import { parseLevel } from './grid.js';
 import { mulberry32 } from './rng.js';
 import { createAlex, updateAlex } from './alex.js';
 import { createObjectives, createStats, updateObjectives } from './objectives.js';
+import { createWarden, updateWarden } from './warden.js';
+import { computeTorchMasks, recomputeLit } from './light.js';
 
 // Fields that change while playing (everything else is static level data / config).
-const DYNAMIC = ['tiles', 'alex', 'rngState', 'obj', 'stats'];
+const DYNAMIC = ['tiles', 'alex', 'rngState', 'obj', 'stats', 'warden', 'torches', 'lit'];
 
 export class Sim {
   constructor(levelDef, opts = {}) {
@@ -18,14 +20,22 @@ export class Sim {
     this.seed = opts.seed ?? this.cfg.seed;
     this.rng = mulberry32(this.seed);
     this.rngState = 0;
+    this.cosHalf = Math.cos(this.cfg.warden.visionHalfAngle * DEG);
     this.tiles = L.tiles.slice();
     this.tick = 0;
     this.t = 0;
     this.phase = 'play'; // 'play' | 'caught' | 'won'
+    this.caughtT = 0;
+    this.restartReady = false;
     this.events = [];
     this.alex = createAlex(L.start);
     this.obj = createObjectives(L);
     this.stats = createStats();
+    this.warden = createWarden(L);
+    this.torches = L.torches.map(() => ({ lit: true, snuff: 0, relight: 0 }));
+    this.torchMasks = computeTorchMasks(L, this.tiles, this.cfg.torch.lightRadius);
+    this.lit = new Uint8Array(L.w * L.h);
+    recomputeLit(this);
   }
 
   emit(type, data) {
@@ -40,10 +50,19 @@ export class Sim {
     const dt = this.cfg.dt;
     this.events.length = 0;
     if (this.phase === 'won') return;
+    if (this.phase === 'caught') {
+      this.caughtT += dt;
+      if (!this.restartReady && this.caughtT >= this.cfg.caught.restartAfter) {
+        this.restartReady = true;
+        this.emit('restartReady');
+      }
+      return;
+    }
     this.tick++;
     this.t += dt;
     updateAlex(this, input, dt);
     updateObjectives(this, dt);
+    updateWarden(this, dt);
   }
 
   /** Deep copy of the dynamic state (used by the solver bot and tests; allocates). */

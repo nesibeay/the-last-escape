@@ -11,7 +11,7 @@ export function createObjectives(level) {
 }
 
 export function createStats() {
-  return { time: 0, closeCalls: 0, reachedChase: false, chest: false, stars: 0, ghost: false };
+  return { time: 0, closeCalls: 0, reachedChase: false, chest: false, stars: 0, ghost: false, caught: 0 };
 }
 
 export function updateObjectives(sim, dt) {
