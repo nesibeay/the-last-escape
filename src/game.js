@@ -1,4 +1,5 @@
 // Game controller: owns the Sim, the fixed-step loop, input, HUD, screens, saving.
+import { GameAudio } from './audio/audio.js';
 import { CONFIG } from './config.js';
 import { Sim } from './sim/sim.js';
 import { parseLevel } from './sim/grid.js';
@@ -18,6 +19,8 @@ export class Game {
     this.input = new Input(dom.touch);
     this.cam = new Camera(CONFIG.camera);
     this.renderer = new Renderer();
+    this.audio = new GameAudio();
+    this.audio.setMuted(save.data.muted);
     this.hud = new Hud(dom.hud, { mute: () => this.toggleMute(), pause: () => this.togglePause(), action: (a) => this.onAction(a) });
     this.screens = new Screens(dom.screens, { action: (a, d) => this.onAction(a, d) });
     this.params = new URLSearchParams(location.search);
@@ -43,6 +46,9 @@ export class Game {
     });
     window.addEventListener('blur', () => this.mode === 'play' && !this.paused && this.togglePause());
     this.hud.setMuted(save.data.muted);
+    // browsers only allow sound after a user gesture: unlock on the first one (and keep resuming on later ones)
+    for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, () => this.audio.unlock(), { passive: true });
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.audio.suspend() : !this.paused && this.audio.resume()));
   }
 
   parsedLevel(id) {
@@ -144,11 +150,14 @@ export class Game {
     const m = !save.data.muted;
     save.set('muted', m);
     this.hud.setMuted(m);
+    this.audio.unlock();
+    this.audio.setMuted(m);
   }
 
   togglePause() {
     this.paused = !this.paused;
     this.hud.setPaused(this.paused);
+    this.paused ? this.audio.suspend() : this.audio.resume();
     this.input.keyboard.reset();
   }
 
@@ -185,6 +194,7 @@ export class Game {
     }
     const a = this.sim.alex;
     this.cam.update(real, a.x, a.y, this.sim.w, this.sim.h, this.sim.tick);
+    this.audio.update(real, this.sim, this.paused ? 'pause' : this.mode);
     this.updatePrompts();
     this.updateTouchHud();
     this.renderer.draw(this.ctx, this.sim, this.cam, this);
@@ -194,6 +204,7 @@ export class Game {
 
   onEvent(e) {
     this.renderer.onEvent(e);
+    this.audio.onEvent(e);
     this.log.push(e);
     if (this.log.length > 200) this.log.shift();
     switch (e.type) {

@@ -92,7 +92,16 @@ export const CONFIG = Object.freeze({
     wallFront: 0.3, // height of the dark front face of walls (fraction of a tile)
   },
 
-  audio: { master: 0.55, music: 0.5, sfx: 0.9 },
+  audio: {
+    master: 0.55, music: 0.5, sfx: 0.9,
+    hearRange: 12, // tiles: sounds from further away than this are very quiet
+    heartRange: 7, // tiles: the Warden this close raises the heartbeat
+    heartBpmMin: 58, heartBpmMax: 150,
+    chimeNotes: [523.25, 659.25, 783.99], // C5 E5 G5, one per key
+    droneHz: 55, padHz: [110, 130.81, 164.81], tensionHz: [110, 155.56],
+    tensionRise: 1.6, tensionFall: 0.7, // per second, how fast the music reacts
+    footstepGap: 0.0, // 0 = one sound per step event
+  },
 
   levels: { total: 20, playable: 3 },
 });
