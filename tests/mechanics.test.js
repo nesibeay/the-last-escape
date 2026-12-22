@@ -55,3 +55,55 @@ test('determinism: same seed and same inputs give identical state', () => {
   assert.deepEqual(a.alex, b.alex);
   assert.equal(a.tick, b.tick);
 });
+
+// ---- Objectives: keys and exit ---------------------------------------------------------------
+const KEYMAP = [
+  '###########',
+  '#S.K.K.K.E#',
+  '###########',
+];
+
+test('M3 touching a key collects it (n/3) and removes it', () => {
+  const sim = makeSim(KEYMAP);
+  const ev = run(sim, input({ mx: 1 }), 0.8);
+  const keyEv = ev.filter((e) => e.type === 'key');
+  assert.equal(keyEv.length, 1);
+  assert.equal(keyEv[0].n, 1);
+  assert.equal(sim.obj.keys, 1);
+  assert.equal(sim.obj.keysTaken[0], 1);
+  // walking back over the same tile does not collect again
+  run(sim, input({ mx: -1 }), 0.8);
+  assert.equal(sim.obj.keys, 1);
+  assert.equal(sim.obj.exitOpen, false);
+});
+
+test('M4 touching the locked exit with fewer than 3 keys does nothing but report n/3', () => {
+  const sim = makeSim(['#####', '#S.E#', '#####']);
+  const ev = run(sim, input({ mx: 1 }), 1.2);
+  const locked = ev.filter((e) => e.type === 'exitLocked');
+  assert.ok(locked.length >= 1, 'exitLocked event');
+  assert.equal(locked[0].keys, 0);
+  assert.equal(sim.phase, 'play');
+  assert.equal(sim.obj.exitOpen, false);
+});
+
+test('M5 collecting the 3rd key unlocks the exit', () => {
+  const sim = makeSim(KEYMAP);
+  const ev = run(sim, input({ mx: 1 }), 1.2); // keys 1 and 2 on the way
+  assert.equal(sim.obj.keys, 2);
+  assert.equal(sim.obj.exitOpen, false);
+  const ev2 = run(sim, input({ mx: 1 }), 0.5);
+  assert.equal(sim.obj.keys, 3);
+  assert.equal(sim.obj.exitOpen, true);
+  assert.ok(has(ev2, 'exitUnlocked'));
+  assert.ok(!has(ev, 'exitUnlocked'));
+});
+
+test('M6 touching the unlocked exit completes the level', () => {
+  const sim = makeSim(KEYMAP);
+  const ev = run(sim, input({ mx: 1 }), 3);
+  assert.equal(sim.phase, 'won');
+  assert.ok(has(ev, 'win'));
+  assert.ok(sim.stats.time > 0);
+  assert.equal(sim.stats.stars >= 1, true);
+});

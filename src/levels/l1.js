@@ -11,6 +11,20 @@ export default {
   act: 1,
   milo: false,
   wardenDelay: 6, // seconds the Warden waits before his first patrol, so the player can look around
+  // One line of flashback per key (shown for 2.5 s, saved in the Journal).
+  flashbacks: [
+    'A ring of keys, cold in my palm. Why do my hands know their weight?',
+    'I know this corridor. I once walked it with a lantern of my own.',
+    'A brass badge: ARCHIVIST. The name scratched out. Mine?',
+  ],
+  chestNote: {
+    title: 'Scratched into the lid',
+    text: 'To whoever finds this: the Warden\'s keys open more than doors. Do not trust the numbers. \u2014 A.',
+  },
+  teaser: {
+    title: 'Level 2 \u00b7 Whisper',
+    text: 'A mouse called Milo knows a way to make the Warden listen.',
+  },
   ascii: [
     '########################s##',
     '#b..=....C......C......#..#',

@@ -3,9 +3,10 @@ import { CONFIG } from '../config.js';
 import { parseLevel } from './grid.js';
 import { mulberry32 } from './rng.js';
 import { createAlex, updateAlex } from './alex.js';
+import { createObjectives, createStats, updateObjectives } from './objectives.js';
 
 // Fields that change while playing (everything else is static level data / config).
-const DYNAMIC = ['tiles', 'alex', 'rngState'];
+const DYNAMIC = ['tiles', 'alex', 'rngState', 'obj', 'stats'];
 
 export class Sim {
   constructor(levelDef, opts = {}) {
@@ -23,6 +24,8 @@ export class Sim {
     this.phase = 'play'; // 'play' | 'caught' | 'won'
     this.events = [];
     this.alex = createAlex(L.start);
+    this.obj = createObjectives(L);
+    this.stats = createStats();
   }
 
   emit(type, data) {
@@ -36,9 +39,11 @@ export class Sim {
   step(input) {
     const dt = this.cfg.dt;
     this.events.length = 0;
+    if (this.phase === 'won') return;
     this.tick++;
     this.t += dt;
     updateAlex(this, input, dt);
+    updateObjectives(this, dt);
   }
 
   /** Deep copy of the dynamic state (used by the solver bot and tests; allocates). */
