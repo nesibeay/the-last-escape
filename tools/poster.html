@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../css/fonts.css">
+<style>html,body{margin:0;background:var(--void)}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// Renders the code-drawn poster at any size: ?w=1200&h=630&title=1&tagline=...  (used by make-icons and the deck)
+import { drawPoster } from '../src/render/poster.js';
+import { installCssVars } from '../src/render/palette.js';
+installCssVars();
+const q = new URLSearchParams(location.search);
+const w = Number(q.get('w') || 1200), h = Number(q.get('h') || 630);
+const c = document.getElementById('c');
+c.width = w; c.height = h;
+await Promise.all([document.fonts.load('900 40px Cinzel'), document.fonts.load('italic 700 20px Nunito')]).catch(() => {});
+drawPoster(c.getContext('2d'), w, h, { title: q.has('title'), tagline: q.get('tagline') || '', align: q.get('align') || 'center' });
+window.__done = true;
+</script></body></html>

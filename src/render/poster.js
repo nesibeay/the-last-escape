@@ -181,9 +181,20 @@ export function drawPoster(ctx, w, h, opts = {}) {
   ctx.fillStyle = fg;
   ctx.fillRect(0, h * 0.85, w, h * 0.15);
   if (opts.title) {
+    // title block for the Open Graph card / deck: Cinzel, cream, with a soft shadow for legibility
+    ctx.save();
+    ctx.textAlign = opts.align || 'center';
+    const tx = opts.align === 'left' ? w * 0.06 : w / 2;
+    ctx.shadowColor = alpha(P.void, 0.85);
+    ctx.shadowBlur = h * 0.03;
     ctx.fillStyle = P.cream;
-    ctx.textAlign = 'center';
     ctx.font = `900 ${Math.round(h * 0.13)}px Cinzel, Georgia, serif`;
-    ctx.fillText('THE LAST ESCAPE', w / 2, h * 0.2);
+    ctx.fillText('THE LAST ESCAPE', tx, h * 0.2);
+    if (opts.tagline) {
+      ctx.fillStyle = P.warm;
+      ctx.font = `italic 700 ${Math.round(h * 0.047)}px Nunito, Georgia, serif`;
+      ctx.fillText(opts.tagline, tx, h * 0.29);
+    }
+    ctx.restore();
   }
 }
