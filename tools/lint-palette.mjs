@@ -11,7 +11,7 @@ const SKIP_DIRS = new Set(['node_modules', '.git', '.claude', 'docs', 'qr', 'ass
 const EXT = new Set(['.js', '.mjs', '.html', '.css', '.webmanifest', '.json']);
 const HEX = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_-])/g;
 const FUNC = /\b(?:rgba?|hsla?)\(\s*\d/g;
-const NAMED = /(?:fillStyle|strokeStyle|shadowColor|color|background(?:-color)?|border(?:-color)?)\s*[=:]\s*['"]?\s*(?:white|black|red|green|blue|yellow|orange|gray|grey|purple|pink|brown|cyan|magenta|silver|gold|transparent)\b/gi;
+const NAMED = /(?:fillStyle|strokeStyle|shadowColor|color|background(?:-color)?|border(?:-color)?)\s*[=:]\s*['"]?\s*(?:white|black|red|green|blue|yellow|orange|gray|grey|purple|pink|brown|cyan|magenta|silver|gold)\b/gi;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {

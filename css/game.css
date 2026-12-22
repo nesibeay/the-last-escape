@@ -1,0 +1,9 @@
+/* Colours come from custom properties written by src/render/palette.js (installCssVars). */
+:root { --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0D0A1A; color: #F4EEDC; font-family: 'Nunito', system-ui, sans-serif; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#app { position: fixed; inset: 0; }
+#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#hud, #touch, #screens { position: absolute; inset: 0; pointer-events: none; }
+#touch { display: none; }
+#touch.on { display: block; pointer-events: auto; touch-action: none; }

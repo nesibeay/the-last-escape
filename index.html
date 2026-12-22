@@ -5,12 +5,17 @@
 <title>The Last Escape</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0D0A1A">
-<style>
-  html, body { margin: 0; height: 100%; background: #0D0A1A; color: #F4EEDC; font-family: system-ui, sans-serif; }
-  body { display: grid; place-items: center; }
-</style>
+<meta name="description" content="A stealth-maze game where light is the guard's eyes. Collect 3 keys, snuff the torches, escape.">
+<link rel="stylesheet" href="css/game.css">
 </head>
 <body>
-<p>The Last Escape — scaffold</p>
+<div id="app">
+  <canvas id="game" aria-label="Game view"></canvas>
+  <div id="hud"></div>
+  <div id="touch"></div>
+  <div id="screens"></div>
+</div>
+<noscript>The Last Escape needs JavaScript.</noscript>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>
