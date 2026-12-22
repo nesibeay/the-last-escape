@@ -74,7 +74,7 @@ npm test           # node --test, no browser needed
 | `npm run check:deployed` | opens the live site at 390x844, 844x390 and 1280x720 and checks load time, console errors, controls and a full Level 1 run |
 
 ## Art: "Lantern Noir"
-Everything is drawn in code; there are no art files. 15 colours live in one place, [src/render/palette.js](src/render/palette.js), and `npm run lint:palette` fails if any other colour literal appears. Flat fills, one outline weight, seeded hand-wobble, at most 3 tones per material, gradients only on light. Open **/tools/gallery.html** (with `npm run dev`) to see every sprite at 1x-4x, animated, with the palette strip.
+Everything is drawn in code; there are no art files. 15 colours live in one place, [src/render/palette.js](src/render/palette.js), and `npm run lint:palette` fails if any other colour literal appears. Flat fills, one outline weight, seeded hand-wobble, at most 3 tones per material, gradients only on light. Open the **[art gallery](https://nesibeay.github.io/the-last-escape/tools/gallery.html)** (locally: `npm run dev`, then `/tools/gallery.html`) to see every sprite at 1x-4x, animated, with the palette strip.
 
 ### Replacing art with your own PNGs
 1. Put a PNG in `assets/override/`, named after what it replaces: `alex`, `warden`, `milo` (a standing figure, ~1.3 tiles tall, feet at the bottom centre, facing right), or the props `crate`, `barrel`, `bunk`, `chest`, `chestOpen`, `key`, `sconceOn`, `sconceOff` (one tile, stretched to fit).

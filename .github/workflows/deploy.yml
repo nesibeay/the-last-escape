@@ -44,6 +44,7 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html manifest.webmanifest sw.js src css assets qr _site/
+          mkdir _site/tools && cp tools/gallery.html tools/gallery.js _site/tools/   # public art gallery
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
