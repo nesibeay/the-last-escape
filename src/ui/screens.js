@@ -52,7 +52,7 @@ export class Screens {
         <canvas class="poster" aria-hidden="true"></canvas>
         <div class="title-ui">
           <p class="eyebrow">A stealth escape</p>
-          <h1>The Last<br>Escape</h1>
+          <h1>The Last <br>Escape</h1>
           <p class="tag">Light is the guard\u2019s eyes.</p>
           <div class="col">
             <button class="btn primary big" data-a="play" type="button">Play</button>

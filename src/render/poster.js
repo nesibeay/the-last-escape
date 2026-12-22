@@ -156,7 +156,7 @@ export function drawPoster(ctx, w, h, opts = {}) {
   ctx.fill();
   // Alex, tiny, at the gate (long shadow, blue hood)
   const ax = gx + u * 0.4;
-  const ay = base + u * 4.2;
+  const ay = base + u * 9.5;
   const au = u * 0.9;
   ctx.fillStyle = alpha(P.void, 0.7);
   ctx.beginPath();

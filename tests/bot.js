@@ -132,6 +132,7 @@ export function solve(levelDef, opts = {}) {
   };
 
   const inp = { mx: 0, my: 0, act: false, squeak: false };
+  const record = opts.record ? [] : null; // per tick [mx, my, act, squeak] so a run can be replayed in the browser
   const policyInput = (s, policy) => {
     inp.mx = inp.my = 0;
     inp.act = inp.squeak = false;
@@ -171,8 +172,10 @@ export function solve(levelDef, opts = {}) {
       policy = chosen ?? fallback.policy;
       if (log && i % 60 === 0) console.log(`${(i / 60).toFixed(1)}s ${policy} keys=${sim.obj.keys} W=${sim.warden?.state} susp=${sim.warden?.susp.toFixed(2)} pos=${sim.alex.x.toFixed(1)},${sim.alex.y.toFixed(1)}`);
     }
-    sim.step(policyInput(sim, policy));
-    if (sim.phase === 'won') return { won: true, time: sim.t, stats: sim.stats, sim };
+    const pi = policyInput(sim, policy);
+    if (record) record.push([pi.mx, pi.my, pi.act ? 1 : 0, pi.squeak ? 1 : 0]);
+    sim.step(pi);
+    if (sim.phase === 'won') return { won: true, time: sim.t, stats: sim.stats, sim, inputs: record };
     if (sim.phase === 'caught') return { won: false, caught: true, time: sim.t, stats: sim.stats, sim };
   }
   return { won: false, caught: false, time: sim.t, stats: sim.stats, sim };

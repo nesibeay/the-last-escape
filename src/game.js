@@ -107,6 +107,7 @@ export class Game {
     if (!retry) this.attempts = 0;
     this.attempts++;
     save.addAttempt(id);
+    this.replay = null;
     this.level = this.parsedLevel(id);
     this.sim = new Sim(this.level);
     this.renderer.setLevel(this.sim);
@@ -117,6 +118,22 @@ export class Game {
     this.input.touch.setSqueakVisible(this.level.milo);
     this.resize();
     this.cam.snap(this.sim.alex.x, this.sim.alex.y, this.sim.w, this.sim.h);
+  }
+
+  /** Tooling hook (demo video, deployed check): feed a recorded per-tick input list [mx,my,act,squeak] instead of the keyboard. */
+  startReplay(inputs) {
+    this.replay = inputs;
+    this._rin = { mx: 0, my: 0, act: false, squeak: false };
+  }
+
+  replayInput() {
+    const r = this.replay[this.sim.tick] ?? [0, 0, 0, 0];
+    const o = this._rin;
+    o.mx = r[0];
+    o.my = r[1];
+    o.act = !!r[2];
+    o.squeak = !!r[3];
+    return o;
   }
 
   restart() {
@@ -186,7 +203,7 @@ export class Game {
       this.acc += real;
       while (this.acc >= CONFIG.dt) {
         const before = this.sim.phase;
-        this.sim.step(this.input.read());
+        this.sim.step(this.replay ? this.replayInput() : this.input.read());
         for (const e of this.sim.events) this.onEvent(e);
         this.acc -= CONFIG.dt;
         if (before !== this.sim.phase && this.sim.phase === 'won') break;

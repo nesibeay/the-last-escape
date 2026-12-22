@@ -77,7 +77,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0D0A1A; col
 
 /* ---------- Title, level select, journal ---------- */
 #screens.full { background: var(--void); display: block; overflow: hidden auto; }
-.title { position: relative; min-height: 100%; display: grid; }
+.title { position: relative; width: 100%; min-height: 100%; display: grid; }
 .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
 .title-ui { position: relative; z-index: 1; align-self: center; justify-self: center; text-align: center; padding: 24px; margin-top: -4vh; }
 .title-ui h1 { font-family: 'Cinzel', Georgia, serif; font-weight: 900; font-size: clamp(44px, 11vw, 96px); line-height: .95; letter-spacing: .05em; margin: 6px 0 8px; color: var(--cream); text-shadow: 0 5px 0 var(--void), 0 0 40px color-mix(in srgb, var(--torch) 45%, transparent); }
@@ -89,6 +89,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0D0A1A; col
 .qr { position: absolute; z-index: 2; right: 22px; bottom: 22px; display: grid; justify-items: center; gap: 6px; padding: 10px; background: var(--cream); border: 4px solid var(--woodDark); border-radius: 12px; color: var(--woodDark); font-weight: 800; font-size: 12px; box-shadow: 0 6px 0 var(--void); }
 .qr img { display: block; width: 132px; height: 132px; image-rendering: pixelated; }
 @media (pointer: coarse), (max-width: 760px) { .qr { display: none; } }
+/* short screens (phones in landscape): shrink the title block so Play/Levels/Journal stay on screen */
+@media (max-height: 520px) {
+  .title-ui { padding: 6px; margin-top: 0; }
+  .title-ui h1 { font-size: clamp(30px, 9vh, 44px); margin: 2px 0 2px; }
+  .title-ui h1 br { display: none; }
+  .tag { margin: 0 0 8px; font-size: 14px; }
+  .btn.big { font-size: 18px; padding: 8px 40px; }
+  .col { gap: 8px; }
+  .fine, .title-ui .eyebrow { display: none; }
+}
 .select { max-width: 980px; margin: 0 auto; padding: calc(16px + var(--safe-t)) 18px calc(30px + var(--safe-b)); color: var(--cream); }
 .select header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .select h1 { font-family: 'Cinzel', Georgia, serif; font-size: clamp(24px, 5vw, 38px); margin: 0; letter-spacing: .06em; text-align: center; flex: 1; }
