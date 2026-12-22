@@ -1,17 +1,17 @@
 {
   "url": "https://nesibeay.github.io/the-last-escape/",
-  "date": "2026-12-22T14:14:16.401Z",
+  "date": "2026-12-22T14:21:53.894Z",
   "results": [
     {
       "viewport": "390x844",
       "tag": "phone-portrait",
-      "ok": false,
+      "ok": true,
       "checks": {
-        "loadMs": 5660,
+        "loadMs": 1003,
         "status": 200,
         "touchMoved": true,
         "actButton": true,
-        "firstKeySeconds": 2.4,
+        "firstKeySeconds": 2.3,
         "l1Won": true,
         "l1Seconds": 16,
         "serviceWorker": true,
@@ -24,7 +24,7 @@
       "tag": "phone-landscape",
       "ok": true,
       "checks": {
-        "loadMs": 2757,
+        "loadMs": 940,
         "status": 200,
         "touchMoved": true,
         "actButton": true,
@@ -41,7 +41,7 @@
       "tag": "desktop",
       "ok": true,
       "checks": {
-        "loadMs": 2118,
+        "loadMs": 1310,
         "status": 200,
         "keyboardMoved": true,
         "firstKeySeconds": 2.4,

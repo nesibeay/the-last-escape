@@ -1,6 +1,7 @@
 // Drawing toolkit for the "Lantern Noir" look: flat fills, one dark outline weight, seeded hand-wobble.
 // Everything here is deterministic (seeded) so the art is identical on every run and every device.
 import { PALETTE as P, mix, alpha } from './palette.js';
+import { getOverride } from './override.js';
 import { hash2 } from '../sim/rng.js';
 import { CONFIG } from '../config.js';
 
@@ -74,11 +75,13 @@ export function makeCanvas(w, h) {
 const sprites = new Map();
 /** Cached sprite: drawn once per (name, size) and re-used every frame. */
 export function sprite(name, size, draw, wMul = 1, hMul = 1) {
+  const ov = getOverride(name);
   const key = `${name}@${size}`;
   let c = sprites.get(key);
   if (!c) {
     c = makeCanvas(size * wMul, size * hMul);
-    draw(c.getContext('2d'), size);
+    if (ov) c.getContext('2d').drawImage(ov, 0, 0, c.width, c.height);
+    else draw(c.getContext('2d'), size);
     sprites.set(key, c);
   }
   return c;

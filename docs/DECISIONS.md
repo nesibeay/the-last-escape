@@ -32,3 +32,13 @@ Where the brief was unclear I chose the simplest option and recorded it here. Ne
 - Levels 4–20 are concept silhouettes on the level-select map ("coming soon").
 - Act 4 (two guards, smarter AI) and the story reveal exist only as concepts.
 - Music is a procedural two-layer loop, not a composed track.
+
+## Release (art, audio, deploy)
+- **Audio:** WebAudio only. An `AudioContext` is created on the first pointer, key or touch event (browser autoplay rules). A drone and slow pad run always; a tension layer (tritone saws behind a low-pass) and a heartbeat follow the highest of suspicion, chase, proximity (within 7 tiles) and search. Sounds from events further than 12 tiles away are quiet and panned. The mute flag is saved and applied instantly. A test requires every sim event to be either a sound or listed as silent on purpose.
+- **Service worker** registers only on https, never on localhost, so local edits are never cached. Pages are network-first (fresh after a deploy), everything else cache-first. The cache name is a hash of all files, so each deploy replaces the old cache.
+- **Module preload:** `index.html` carries a generated `modulepreload` list so the browser fetches the whole import tree in parallel (about 1-1.5 s cold load on the live site). `npm run sw` regenerates it; a test fails if it is stale.
+- **Pages deploy** is a GitHub Actions workflow (test, then deploy). deploy-pages occasionally raced the artifact upload ("Found 0 artifacts") on the first runs, so the workflow waits 20 s before deploying.
+- **Replays:** the solver bot can record its winning inputs; `window.__tle.startReplay(inputs)` feeds them to the real game loop. The sim is deterministic, so the replay is exact. Tools (shots, demo video, deployed check) use this for "a full Level 1 run" instead of fragile real-time key timing; real keyboard and touch input are checked separately in the deployed check.
+- **Art overrides** are opt-in (`CONFIG.render.overrides`), so the default build never requests a file that does not exist.
+- **Deployed load time** is measured as the median of three cold-cache loads, because a single run on a shared machine varied between 1 s and 7 s.
+- **Demo video** is a WebM (Playwright's native format) rather than MP4, to avoid an encoding dependency.

@@ -89,6 +89,7 @@ export const CONFIG = Object.freeze({
     vignette: 0.55,
     outline: 0.05, // outline weight as a fraction of a tile
     wobble: 0.035, // seeded edge jitter as a fraction of a tile
+    overrides: [], // names of PNGs in assets/override/ to use instead of the code-drawn art (see README)
     wallFront: 0.3, // height of the dark front face of walls (fraction of a tile)
   },
 

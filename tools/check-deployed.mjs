@@ -18,7 +18,23 @@ const report = { url: BASE, date: new Date().toISOString(), results: [] };
 let failed = 0;
 const browser = await launch();
 
+/** Cold-cache load time (ms until the game is ready), median of 3 fresh browser contexts to ignore network jitter. */
+async function medianLoad(sz) {
+  const times = [];
+  for (let i = 0; i < 3; i++) {
+    const c = await browser.newContext({ viewport: { width: sz.w, height: sz.h }, hasTouch: sz.touch, isMobile: sz.touch });
+    const p = await c.newPage();
+    const t = Date.now();
+    await p.goto(BASE, { waitUntil: 'load' });
+    await p.waitForFunction('window.__tle && window.__tle.sim');
+    times.push(Date.now() - t);
+    await c.close();
+  }
+  return times.sort((a, b) => a - b)[1];
+}
+
 for (const sz of SIZES) {
+  const medianMs = await medianLoad(sz);
   const ctx = await browser.newContext({
     viewport: { width: sz.w, height: sz.h },
     hasTouch: sz.touch,
@@ -34,7 +50,7 @@ for (const sz of SIZES) {
   const t0 = Date.now();
   const resp = await page.goto(BASE, { waitUntil: 'load' });
   await page.waitForFunction('window.__tle && window.__tle.sim');
-  checks.loadMs = Date.now() - t0;
+  checks.loadMs = medianMs;
   checks.status = resp.status();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}deployed-${sz.tag}-1-title.png` });

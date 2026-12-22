@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../css/fonts.css">
+<style>
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--void);font-family:Nunito,sans-serif}
+  canvas{position:absolute;inset:0}
+  .card{position:absolute;right:150px;top:50%;transform:translateY(-50%);background:var(--cream);border:10px solid var(--woodDark);border-radius:36px;padding:34px 34px 26px;text-align:center;color:var(--woodDark);box-shadow:0 16px 0 var(--void)}
+  .card img{display:block;width:560px;height:560px;image-rendering:pixelated}
+  .card b{display:block;font-size:44px;margin-top:18px;font-weight:900}
+  .card span{display:block;font-size:28px;margin-top:6px;font-weight:700}
+  .l{position:absolute;left:130px;top:50%;transform:translateY(-50%);color:var(--cream);max-width:760px}
+  .l h1{font-family:Cinzel,serif;font-weight:900;font-size:150px;line-height:.95;margin:0 0 20px;text-shadow:0 8px 0 var(--void),0 0 60px var(--torch)}
+  .l p{font-size:46px;font-style:italic;color:var(--warm);margin:0 0 34px}
+  .l small{white-space:nowrap;font-size:27px;font-weight:800;color:var(--stoneLight);letter-spacing:.04em}
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<div class="l"><h1>The Last<br>Escape</h1><p>Light is the guard’s eyes.</p><small>PLAY ON YOUR PHONE · NO INSTALL · NO LOGIN</small></div>
+<div class="card"><img src="../qr/the-last-escape-qr.png" alt="QR code"><b>Scan to play</b><span>nesibeay.github.io/the-last-escape</span></div>
+<script type="module">
+import { drawPoster } from '../src/render/poster.js';
+import { installCssVars, PALETTE as P, alpha } from '../src/render/palette.js';
+installCssVars();
+await document.fonts.load('900 40px Cinzel').catch(() => {});
+drawPoster(document.getElementById('c').getContext('2d'), 1920, 1080);
+// darken the left third a little so the title stays readable over the fortress
+const ctx = document.getElementById('c').getContext('2d');
+const g = ctx.createLinearGradient(0, 0, 1100, 0);
+g.addColorStop(0, alpha(P.void, 0.6)); g.addColorStop(1, alpha(P.void, 0));
+ctx.fillStyle = g; ctx.fillRect(0, 0, 1100, 1080);
+await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+window.__done = true;
+</script></body></html>

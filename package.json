@@ -9,7 +9,7 @@
     "dev": "node tools/serve.mjs",
     "lint:palette": "node tools/lint-palette.mjs",
     "shots": "node tools/shots.mjs",
-    "qr": "node tools/qr.mjs",
+    "qr": "node tools/qr.mjs && node tools/qr-slide.mjs",
     "fonts": "node tools/copy-fonts.mjs",
     "icons": "node tools/make-icons.mjs",
     "sw": "node tools/build-sw.mjs",

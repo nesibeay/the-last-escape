@@ -1,4 +1,6 @@
 // Game controller: owns the Sim, the fixed-step loop, input, HUD, screens, saving.
+import { loadOverrides } from './render/override.js';
+import { clearSprites } from './render/art.js';
 import { GameAudio } from './audio/audio.js';
 import { CONFIG } from './config.js';
 import { Sim } from './sim/sim.js';
@@ -19,6 +21,7 @@ export class Game {
     this.input = new Input(dom.touch);
     this.cam = new Camera(CONFIG.camera);
     this.renderer = new Renderer();
+    loadOverrides(CONFIG.render.overrides, clearSprites);
     this.audio = new GameAudio();
     this.audio.setMuted(save.data.muted);
     this.hud = new Hud(dom.hud, { mute: () => this.toggleMute(), pause: () => this.togglePause(), action: (a) => this.onAction(a) });

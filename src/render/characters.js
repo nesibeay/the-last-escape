@@ -1,6 +1,7 @@
 // Procedural characters (no frame art): Alex, the Warden and Milo. Silhouette first, readable at 24 px.
 // Animation = squash and stretch, walk bob, lantern swing, hood sway; the facing flips features.
 import { P, mix, alpha, OUT, lineW, ellipse, fillOutline } from './art.js';
+import { drawCharacterOverride } from './override.js';
 
 // A tone helper: `dim` (0..1) darkens everything toward the void so Alex becomes a silhouette in the dark (M16).
 const tone = (hex, dim) => (dim > 0.01 ? mix(hex, P.void, dim) : hex);
@@ -11,6 +12,7 @@ const tone = (hex, dim) => (dim > 0.01 ? mix(hex, P.void, dim) : hex);
  */
 export function drawAlex(ctx, x, y, s, o) {
   const { fx, fy, walk, moving, dim = 0, t = 0 } = o;
+  if (drawCharacterOverride(ctx, 'alex', x, y, s, fx < 0 ? -1 : 1, 1 - dim * 0.6)) return;
   const lw = lineW(s);
   const u = s;
   const face = fy < 0 && fx === 0 ? 'up' : fx !== 0 ? 'side' : 'down';
@@ -103,6 +105,7 @@ export function drawAlex(ctx, x, y, s, o) {
 /** The Warden: bulky, helmet, ring of keys on the belt, lantern with its own swing. */
 export function drawWarden(ctx, x, y, s, o) {
   const { ang, walk, moving, chase = false, t = 0, lanternOn = true } = o;
+  if (drawCharacterOverride(ctx, 'warden', x, y, s, Math.cos(ang) < 0 ? -1 : 1)) return;
   const lw = lineW(s);
   const u = s;
   const dx = Math.cos(ang);
@@ -197,6 +200,7 @@ export function drawWarden(ctx, x, y, s, o) {
 /** Milo, a small grey mouse. */
 export function drawMilo(ctx, x, y, s, o) {
   const { face = 1, run = false, t = 0, runT = 0 } = o;
+  if (drawCharacterOverride(ctx, 'milo', x, y, s * 0.5, face)) return;
   const lw = lineW(s) * 0.8;
   const u = s;
   const hop = run ? Math.abs(Math.sin(runT * 26)) * u * 0.06 : Math.abs(Math.sin(t * 5)) * u * 0.008;
