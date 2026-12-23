@@ -19,6 +19,10 @@ Keys: **WASD / arrows** move · **Space** = ACT (hold to snuff) · **Q** squeak 
 
 The secret stone and chest (**M19**, **M18**) sit in the wall below the cell. If you stand in the cell for about 6 s, Milo goes to the stone and squeaks: press Space there, open the chest, and the experiment file appears. On the end card point at the stars: "3, 6 and 9 stars open sealed files about who Alex was" (**M20**).
 
+## Showing a sealed file unlock live
+Use a private window so no earlier progress counts. In Level 1 open the chest (behind the stone Milo sniffs), then finish without being chased on that attempt: 3 stars, and the end card says **Sealed file unlocked**.
+On a device that opened the game before this update, reload twice so the offline cache refreshes.
+
 ## Do not
 Do not explain controls before starting; the game teaches with contextual prompts. Do not say "health" or "lives": there are none.
 
