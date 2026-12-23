@@ -33,6 +33,13 @@ Where the brief was unclear I chose the simplest option and recorded it here. Ne
 - Act 4 (two guards, smarter AI) and the story reveal exist only as concepts.
 - Music is a procedural two-layer loop, not a composed track.
 
+## Instructor feedback (23 Dec)
+- **Primary / secondary mechanics** are named in MECHANICS.md, README and the deck: primary = maze navigation and avoiding the Warden; secondary = keys and hidden rewards.
+- **Chests hold experiment files** (clues about the trials and Subject 27), so exploring feeds the story.
+- **Stars buy story:** total stars open three sealed files at 3 / 6 / 9 (`CONFIG.stars.secretAt`). Stars are now cumulative per goal across runs, so a chest run and a ghost run together count.
+- **Milo's hint** (M19) waits 6 s and needs line of sight to the stone, so the first seconds stay about moving and he never walks through walls.
+- **Twenty levels** stay as concepts; the three playable levels are the examples.
+
 ## Release (art, audio, deploy)
 - **Audio:** WebAudio only. An `AudioContext` is created on the first pointer, key or touch event (browser autoplay rules). A drone and slow pad run always; a tension layer (tritone saws behind a low-pass) and a heartbeat follow the highest of suspicion, chase, proximity (within 7 tiles) and search. Sounds from events further than 12 tiles away are quiet and panned. The mute flag is saved and applied instantly. A test requires every sim event to be either a sound or listed as silent on purpose.
 - **Service worker** registers only on https, never on localhost, so local edits are never cached. Pages are network-first (fresh after a deploy), everything else cache-first. The cache name is a hash of all files, so each deploy replaces the old cache.

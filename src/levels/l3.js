@@ -15,8 +15,8 @@ export default {
     'Twenty-Seven is not a prisoner number. It is a page number.',
   ],
   chestNote: {
-    title: 'Ledger fragment',
-    text: 'Page 27 is missing. Whoever tore it out knew what it said. Look in the Archive. \u2014 A.',
+    title: 'Experiment File 3: The Torn Ledger',
+    text: 'Page 27 is missing. The archivist asked to read it twice, and was scheduled for the draught the next morning.',
   },
   teaser: {
     title: 'Level 4 \u00b7 Roll Call',

@@ -4,6 +4,8 @@ import { drawPoster } from '../render/poster.js';
 import { PALETTE } from '../render/palette.js';
 import { ACTS, LEVELS } from '../levels/index.js';
 import { save } from '../save.js';
+import { SEALED, openFiles, nextFileAt } from '../levels/sealed.js';
+import { CONFIG } from '../config.js';
 
 const fmt = (s) => {
   const m = Math.floor(s / 60);
@@ -98,11 +100,13 @@ export class Screens {
         .join('');
       return `<div class="act"><h2><span>Act ${ROMAN[act.id - 1]}</span> ${esc(act.name)} <em>${esc(act.blurb)}</em></h2><div class="path">${nodes}</div></div>`;
     }).join('');
-    const total = LEVELS.filter((l) => l.playable).reduce((n, l) => n + save.level(l.id).stars, 0);
+    const total = save.totalStars();
+    const next = nextFileAt(total);
     this._open(
       'select',
       `<section class="select">
         <header><button class="btn ghost" data-a="title" type="button">\u2190 Title</button><h1>The Fortress</h1><span class="tot">${total} / ${LEVELS.filter((l) => l.playable).length * 3} stars</span></header>
+        <p class="goal">${next ? `Next sealed file opens at ${next} stars` : 'Every sealed file is open: read them in the Journal'}</p>
         <div class="acts">${acts}</div>
         <footer><button class="btn" data-a="journal" type="button">Journal</button></footer>
       </section>`,
@@ -125,20 +129,27 @@ export class Screens {
               : `<li class="miss"><canvas class="kic dim" width="40" height="40"></canvas><p>Find key ${n} to remember\u2026</p></li>`
           );
         }
-        const c = entries[`${l.id}.chest`];
+        const c = entries[`${l.id}.chest`] && l.def.chestNote;
         lines.push(
           c
-            ? `<li class="got note"><p><b>${esc(c.title)}</b> ${esc(c.text)}</p></li>`
-            : `<li class="miss note"><p>A hidden note\u2026</p></li>`
+            ? `<li class="got file"><p><b>${esc(c.title)}</b> ${esc(c.text)}</p></li>`
+            : `<li class="miss file"><p>An experiment file is still locked in a chest\u2026</p></li>`
         );
         return `<div class="jl"><h2>${l.id} \u00b7 ${esc(l.name)}</h2><ul>${lines.join('')}</ul></div>`;
       })
       .join('');
+    const total = save.totalStars();
+    const open = openFiles(total);
+    const sealed = SEALED.map((f, i) =>
+      i < open
+        ? `<li class="got file"><p><b>${esc(f.title)}</b> ${esc(f.text)}</p></li>`
+        : `<li class="miss file"><p>Sealed. Earn ${CONFIG.stars.secretAt[i]} stars to open it (you have ${total}).</p></li>`
+    ).join('');
     this._open(
       'journal',
       `<section class="select journal">
-        <header><button class="btn ghost" data-a="back" type="button">\u2190 Back</button><h1>Journal</h1><span class="tot">${Object.keys(entries).length} memories</span></header>
-        <div class="acts">${blocks}</div>
+        <header><button class="btn ghost" data-a="back" type="button">\u2190 Back</button><h1>Journal</h1><span class="tot">${Object.keys(entries).length} memories \u00b7 ${open}/${SEALED.length} sealed</span></header>
+        <div class="acts">${blocks}<div class="jl sealed"><h2>Sealed files \u00b7 earned with stars</h2><ul>${sealed}</ul></div></div>
       </section>`,
       'full'
     );
@@ -152,13 +163,18 @@ export class Screens {
   /** End-of-level card (M6 / M20): stars, time, what was missed, cliffhanger teaser. */
   showEnd(info) {
     const missed = [];
-    if (!info.chest) missed.push('1 chest left');
+    if (!info.chest) missed.push('An experiment file is still in the chest');
     if (!info.ghost) missed.push('You were chased: escape unseen for the ghost star');
     const stars = [
       ['Escaped', true],
       ['Found the chest', info.chest],
       ['Ghost: never chased', info.ghost],
     ];
+    const sealed = info.unlocked.length
+      ? `<div class="unlock"><b>Sealed file unlocked!</b><span>${info.unlocked.map((f) => esc(f.title)).join(' \u00b7 ')}</span><button class="btn" data-a="journal" type="button">Read it</button></div>`
+      : info.nextAt
+        ? `<p class="goal">${info.totalStars} / ${info.maxStars} stars \u00b7 ${info.nextAt - info.totalStars} more to open the next sealed file</p>`
+        : '';
     const el = this._open(
       'end',
       `<section class="card end">
@@ -172,6 +188,7 @@ export class Screens {
           <div><dt>Attempts</dt><dd>${info.attempts}</dd></div>
         </dl>
         ${missed.length ? `<p class="missed">${missed.join(' \u00b7 ')}</p>` : '<p class="missed perfect">Perfect run!</p>'}
+        ${sealed}
         ${info.teaser ? `<div class="teaser"><b>${esc(info.teaser.title)}</b><span>${esc(info.teaser.text)}</span></div>` : ''}
         <div class="row">
           <button class="btn" data-a="retry" type="button">Try again</button>

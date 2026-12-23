@@ -12,6 +12,7 @@ import { drawMechanicsView } from './render/mechview.js';
 import { Hud } from './ui/hud.js';
 import { Screens } from './ui/screens.js';
 import { LEVELS, PLAYABLE, getLevel } from './levels/index.js';
+import { SEALED, openFiles, nextFileAt } from './levels/sealed.js';
 import { save } from './save.js';
 
 export class Game {
@@ -91,7 +92,7 @@ export class Game {
   }
 
   showJournal(from) {
-    this.returnTo = from ?? this.mode;
+    this.returnTo = from ?? (this.mode === 'end' ? 'select' : this.mode);
     this.mode = 'journal';
     this.setUi(false);
     this.screens.showJournal();
@@ -243,9 +244,12 @@ export class Game {
           this.hud.showNote(n.title, n.text, CONFIG.story.noteTime * 1000);
           save.addJournal(`${this.levelId}.chest`, { level: this.levelId, kind: 'note', title: n.title, text: n.text });
         }
-        this.hud.say('Chest opened: a star and a note!', 2200);
+        this.hud.say('Experiment file found! Escape to keep the star.', 2600);
         break;
       }
+      case 'miloHint':
+        this.hud.say('Milo is sniffing at a loose stone...', 2600);
+        break;
       case 'secret':
         this.hud.say('A stone grinds aside...', 1800);
         break;
@@ -263,7 +267,7 @@ export class Game {
         break;
       case 'caught':
         this.cam.shake(0.12, 0.5);
-        this.hud.say('Back in your cell, Twenty-Seven.', 1200);
+        this.hud.say('Back to your cell, number 27.', 1200);
         break;
       case 'exitLocked':
         this.hud.say(`Need ${e.need} keys (${e.keys}/${e.need})`);
@@ -279,7 +283,9 @@ export class Game {
   }
 
   onWin(e) {
+    const starsBefore = save.totalStars();
     const r = save.finish(this.levelId, e);
+    const totalStars = save.totalStars();
     const next = getLevel(this.levelId + 1);
     this.mode = 'end';
     this.hud.setPrompt(null);
@@ -295,6 +301,10 @@ export class Game {
       closeCalls: e.closeCalls,
       attempts: this.attempts,
       teaser: this.level.def.teaser,
+      totalStars,
+      maxStars: PLAYABLE.length * 3,
+      unlocked: SEALED.slice(openFiles(starsBefore), openFiles(totalStars)),
+      nextAt: nextFileAt(totalStars),
       hasNext: !!(next && next.playable),
     });
   }
@@ -322,6 +332,7 @@ export class Game {
       else if (k === 'torch' && !save.learned('snuff')) this.hud.setPrompt(`Hold ${act} to snuff the torch`, 'torch');
       else if (k === 'hide' && !save.learned('hide')) this.hud.setPrompt(`${act} to hide`, 'hide');
       else if (k === 'chest') this.hud.setPrompt(`${act} to open`, 'chest');
+      else if (k === 'secret') this.hud.setPrompt(`${act} to push the stone`, 'secret');
       else if (this.level.milo && !save.learned('squeak') && this.sim.t > 4) this.hud.setPrompt(touch ? 'Tap SQUEAK to lure the Warden' : 'Press Q to squeak: Milo lures the Warden', 'squeak');
       else if (this.sim.obj.keys === 0 && this.sim.t < 40) this.hud.setPrompt('Find the 3 keys', 'keys');
       else this.hud.setPrompt(null);

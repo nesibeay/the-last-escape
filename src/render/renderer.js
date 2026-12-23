@@ -78,6 +78,9 @@ export class Renderer {
         p.emit(PT.GOLD, e.x, e.y, 26, { speed: 2.2, life: 0.9, size: 0.07, grav: 3, up: 1.5 });
         p.emit(PT.SPARK, e.x, e.y, 10, { speed: 1.4, life: 0.9, size: 0.1 });
         break;
+      case 'miloHint':
+        this.particles.emit(PT.SPARK, e.x, e.y + 0.4, 8, { speed: 0.8, life: 0.9, size: 0.07, up: 1 });
+        break;
       case 'secret':
         p.emit(PT.DUST, e.x, e.y, 22, { speed: 1.2, life: 0.9, size: 0.09 });
         break;

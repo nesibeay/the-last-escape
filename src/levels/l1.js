@@ -19,8 +19,8 @@ export default {
     'A brass badge: ARCHIVIST. The name scratched out. Mine?',
   ],
   chestNote: {
-    title: 'Scratched into the lid',
-    text: 'To whoever finds this: the Warden\'s keys open more than doors. Do not trust the numbers. \u2014 A.',
+    title: 'Experiment File 1: Trial 4',
+    text: 'The draught takes the memory and leaves the habit. Subject 27\u2019s hands still reach for the keys.',
   },
   teaser: {
     title: 'Level 2 \u00b7 Whisper',

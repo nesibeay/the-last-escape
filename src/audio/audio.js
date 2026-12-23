@@ -11,7 +11,7 @@ export const chimeFreq = (n) => A.chimeNotes[Math.min(Math.max(n, 1), A.chimeNot
 /** Every sim event type: either it makes a sound, or it is listed as silent on purpose. */
 export const SFX_EVENTS = [
   'step', 'bump', 'key', 'exitUnlocked', 'exitLocked', 'win', 'snuffStart', 'snuff', 'relightStart', 'relight',
-  'squeak', 'hide', 'unhide', 'hideDenied', 'chest', 'secret', 'chase', 'seen', 'caught', 'closeCall', 'search', 'checkSpot',
+  'squeak', 'hide', 'unhide', 'hideDenied', 'chest', 'secret', 'chase', 'seen', 'caught', 'closeCall', 'search', 'checkSpot', 'miloHint',
 ];
 export const SILENT_EVENTS = ['state', 'investigate', 'patrolResume', 'unseen', 'lostSight', 'restartReady'];
 
@@ -278,6 +278,10 @@ export class GameAudio {
       case 'relight':
         this._noise(0.5, 0.2 * v, { type: 'bandpass', f: 400, f2: 2400, q: 1.2, attack: 0.03, pan });
         this._tone(220, 0.35, 0.07 * v, { type: 'triangle', slide: 440, pan });
+        break;
+      case 'miloHint':
+        this._tone(2100, 0.07, 0.11, { type: 'triangle', slide: 2500, pan });
+        this._tone(2300, 0.07, 0.09, { type: 'triangle', slide: 2700, delay: 0.14, pan });
         break;
       case 'squeak':
         this._tone(1700, 0.09, 0.2, { type: 'triangle', slide: 2600 });

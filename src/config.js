@@ -59,6 +59,8 @@ export const CONFIG = Object.freeze({
     runSpeed: 7,
     aheadTiles: 4,
     unlockLevel: 2, // squeak is available from this level on
+    hintRange: 3.5, // M19: Milo sniffs out an unopened secret stone when Alex is this close and can see the spot
+    hintDelay: 6, // ...but not in the first seconds, so the start stays about moving and keys
   },
 
   caught: {
@@ -68,11 +70,11 @@ export const CONFIG = Object.freeze({
 
   story: {
     flashbackTime: 2.5, // M3
-    noteTime: 4.5, // M18
+    noteTime: 6, // M18
     hintFade: 4,
   },
 
-  stars: { escape: 1, chest: 1, ghost: 1 }, // M20
+  stars: { escape: 1, chest: 1, ghost: 1, secretAt: [3, 6, 9] }, // M20: total stars that open each sealed file
 
   camera: {
     viewTiles: 9.5, // how many tiles fit along the short screen side

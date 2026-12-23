@@ -1,5 +1,7 @@
 # Mechanics (source of truth)
 
+**Primary mechanics** (what the player is always doing): finding a way through the maze and avoiding the Warden (M1, M2, M7-M13, M16). **Secondary mechanics** (what feeds the primary loop): collecting keys and discovering hidden rewards (M3-M6, M14, M17-M20).
+
 Every tunable number is in [`src/config.js`](../src/config.js). Press **M** in the game (or open with `?debug`) to see the mechanics view: vision cones, Warden state, suspicion, light zones and a scrolling event log.
 
 Warden states: `PATROL → SUSPICIOUS → CHASE → SEARCH → PATROL`, plus `INVESTIGATE`.
@@ -24,8 +26,8 @@ Vision: half-angle 35°, range 5 tiles, blocked by walls (raycast). The Warden's
 | M15 | Warden within 1.5 tiles of unlit torch | proximity | after 2 s he relights it | flame returns with small sound | `M15` |
 | M16 | Alex in dark tile | each tick | Alex visible only within 1.2 tiles of the Warden | Alex sprite dims to silhouette | `M16` |
 | M17 | Press SQUEAK (L2+; cooldown 8 s) | button | Milo runs to the tile 4 ahead; Warden within 8 tiles goes INVESTIGATE: walks there, looks 3 s, returns | squeak sound, Milo animation, cooldown ring | `M17` |
-| M18 | Press ACT at optional chest | adjacent | chest opens once: star + story note | gold burst, note card | `M18` |
-| M19 | Press ACT at secret passage stone (L1) | adjacent | hidden wall opens to chest nook | stone grinding sound, dust | `M19` |
-| M20 | Level complete | M6 | stars: 1 = escape; 2 = + chest; 3 = + never reached CHASE ("ghost") | star animation, best time, "close calls" count; saved in localStorage | `M20` |
+| M18 | Press ACT at optional chest (hidden reward) | adjacent | chest opens once: star + an experiment file about Subject 27 | gold burst, note card, kept in the Journal | `M18` |
+| M19 | Press ACT at secret passage stone (L1) | adjacent | hidden wall opens to the chest nook. After 6 s, if Alex is within 3.5 tiles and can see the spot, Milo goes to the stone and sniffs | stone grinding sound, dust; Milo squeaks, sparkle, hint line | `M19` |
+| M20 | Level complete | M6 | stars: escape, + chest, + never reached CHASE ("ghost"); the three add up across runs. 3 / 6 / 9 total stars open sealed story files | star animation, best time, "close calls", "Sealed file unlocked" card; saved in localStorage | `M20` |
 
 Test names are `tests/mechanics.test.js` cases whose title starts with the row id. Run `npm test`.

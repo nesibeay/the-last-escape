@@ -29,6 +29,7 @@ export function describeEvent(e) {
     case 'investigate': return `M17 Warden investigates tile ${e.tx},${e.ty}`;
     case 'chest': return 'M18 chest opened: gold star + note';
     case 'secret': return 'M19 secret stone opens';
+    case 'miloHint': return 'M19 Milo sniffs at a loose stone';
     default: return null;
   }
 }

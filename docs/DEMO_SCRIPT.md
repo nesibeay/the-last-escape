@@ -10,14 +10,14 @@ Keys: **WASD / arrows** move · **Space** = ACT (hold to snuff) · **Q** squeak 
 | 0:45 | Read the flashback line as it fades. Step back toward the exit door (needs 3 keys) and touch it if it is close. | "Every key gives a memory. The door says I need 3." | **M3** flashback, **M4** locked exit |
 | 1:00 | Press **M**. Point at the Warden's yellow cone and the lit/dark zones, then the suspicion bar and the event log. | "This is the mechanics view. He only sees me if I am **in his cone AND in light**." | **M7** (cone AND light), **M16** (dark = dim) |
 | 1:20 | Stand in the dark inside his cone: nothing happens. Step into a lit tile inside the cone: the "?" fills. Step out before it is full. | "In the dark: safe. In the light: the question mark fills in under a second. Leave and it drains." | **M7** rise 0.9 s, **M8** fall 1.5 s |
-| 1:45 | Stay in the light until the "!" appears and he chases. Run (you are faster, 3.6 vs 3.3). Let him catch you. | "Full meter: chase. If he catches me there is no health bar, the level just restarts." | **M9** chase, **M10** caught: "Back in your cell, Twenty-Seven." and instant restart |
+| 1:45 | Stay in the light until the "!" appears and he chases. Run (you are faster, 3.6 vs 3.3). Let him catch you. | "Full meter: chase. If he catches me there is no health bar, the level just restarts." | **M9** chase, **M10** caught: "Back to your cell, number 27." and instant restart |
 | 2:10 | Walk next to a crate or barrel, press **Space**. Show Alex gone. Press **Space** again. | "Crates are hiding spots." | **M12** hide |
 | 2:25 | Go to a wall torch, **hold Space** about a second (the ring fills). Light shrinks, smoke puff. Walk through the new dark patch with the Warden nearby. | "I can snuff torches to make darkness. He will relight them, so it is temporary." | **M14** snuff, **M16**, **M15** relight (let him walk past and relight it) |
 | 2:50 | Grab keys 2 and 3 (play to the timing gaps), unlock the exit ("The exit is open!"), walk through. Show the end card and stars. | "Three keys, the exit opens. Stars for escaping, for the chest, and for never being chased." | **M5** unlock, **M6** complete, **M20** stars |
 | 3:15 | (Optional, if time) press Levels, open Level 2, press **Q**. | "From Level 2, Milo the mouse squeaks and lures the Warden away." | **M17** squeak |
 | 3:30 | Switch to the QR slide. | "Scan it: it runs in your phone browser, nothing to install." | |
 
-The secret stone and chest (**M19**, **M18**) sit in the wall below the cell: press Space at the stone in the cell's lower wall. Skip them live; mention them as the optional star.
+The secret stone and chest (**M19**, **M18**) sit in the wall below the cell. If you stand in the cell for about 6 s, Milo goes to the stone and squeaks: press Space there, open the chest, and the experiment file appears. On the end card point at the stars: "3, 6 and 9 stars open sealed files about who Alex was" (**M20**).
 
 ## Do not
 Do not explain controls before starting; the game teaches with contextual prompts. Do not say "health" or "lives": there are none.

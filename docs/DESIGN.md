@@ -15,7 +15,7 @@ No combat, no health bar, no lives.
 | Who | Role |
 |---|---|
 | **Alex** | Blue hoodie, clever, no memory, wants out. Prisoner "Twenty-Seven". |
-| **The Warden** | Dark uniform, helmet, ring of keys, swinging lantern. Says "Back in your cell, Twenty-Seven." |
+| **The Warden** | Dark uniform, helmet, ring of keys, swinging lantern. Says "Back to your cell, number 27." |
 | **Milo** | Small grey mouse. From Level 2 he squeaks to lure the Warden away. |
 
 ## Story

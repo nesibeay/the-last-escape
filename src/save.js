@@ -1,3 +1,5 @@
+import { CONFIG } from './config.js';
+
 // Persistent progress in localStorage (always in try/catch: private mode and quotas can throw).
 const KEY = 'the-last-escape.v1';
 
@@ -44,16 +46,22 @@ export const save = {
     const d = load();
     const l = this.level(id);
     const newBest = l.best === null || time < l.best;
-    const newStars = stars > l.stars;
+    const before = l.stars;
     l.done = true;
     l.best = newBest ? time : l.best;
-    l.stars = Math.max(l.stars, stars);
     l.chest = l.chest || chest;
     l.ghost = l.ghost || ghost;
+    // the three goals are independent, so they add up across runs
+    const S = CONFIG.stars;
+    l.stars = Math.max(l.stars, stars, S.escape + (l.chest ? S.chest : 0) + (l.ghost ? S.ghost : 0));
+    const newStars = l.stars > before;
     l.closeCalls = closeCalls;
     d.levels[id] = l;
     persist();
     return { newBest, newStars, prev: l };
+  },
+  totalStars() {
+    return Object.values(load().levels).reduce((n, l) => n + (l.done ? l.stars : 0), 0);
   },
   addJournal(key, entry) {
     const d = load();

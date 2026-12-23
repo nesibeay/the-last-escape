@@ -1,4 +1,5 @@
 // One test per mechanics row (docs/MECHANICS.md). Test titles start with the row id.
+import { openFiles, nextFileAt } from '../src/levels/sealed.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG } from '../src/config.js';
@@ -437,6 +438,33 @@ test('M19 ACT at the secret stone opens the wall to the nook', () => {
   run(sim, input(), 0.05);
   run(sim, input({ mx: 1 }), 0.8);
   assert.ok(sim.alex.x > 3.5, 'now walks through');
+});
+
+test('M19 Milo sniffs out the secret stone: only nearby, after the first seconds, once announced', () => {
+  const rows = ['############', '#S.........#', '#..Z.......#', '#..X.......#', '############'];
+  const sim = makeSim(rows);
+  assert.ok(!has(run(sim, input(), 5), 'miloHint'), 'quiet during the first seconds');
+  const ev = run(sim, input(), 3);
+  assert.equal(count(ev, 'miloHint'), 1);
+  assert.equal(sim.milo.mode, 'hint');
+  assert.ok(Math.hypot(sim.milo.x - 3.5, sim.milo.y - 2.5) <= 1.01, 'he waits beside the stone');
+  run(sim, input({ mx: 1 }), 2);
+  assert.notEqual(sim.milo.mode, 'hint', 'he comes back when Alex walks away');
+});
+
+test('M20 sealed files open at 3, 6 and 9 total stars; goals add up across runs', () => {
+  save.reset();
+  assert.equal(openFiles(2), 0);
+  assert.equal(openFiles(3), 1);
+  assert.equal(openFiles(6), 2);
+  assert.equal(openFiles(9), 3);
+  assert.equal(nextFileAt(4), 6);
+  assert.equal(nextFileAt(9), null);
+  save.finish(1, { time: 20, stars: 2, chest: true, ghost: false, closeCalls: 0 });
+  assert.equal(save.totalStars(), 2);
+  save.finish(1, { time: 25, stars: 2, chest: false, ghost: true, closeCalls: 0 });
+  assert.equal(save.totalStars(), 3, 'chest in one run + ghost in another = all three stars');
+  assert.equal(openFiles(save.totalStars()), 1);
 });
 
 test('M20 stars: 1 = escape, +1 chest, +1 ghost (never chased); progress is saved', () => {

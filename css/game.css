@@ -129,9 +129,34 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0D0A1A; col
 .jl li { display: flex; gap: 10px; align-items: center; font-style: italic; }
 .jl li p { margin: 0; line-height: 1.35; }
 .jl li.miss { opacity: .5; }
-.jl li.note { border-top: 2px dashed var(--woodMid); padding-top: 8px; }
-.jl li.note b { font-style: normal; font-family: 'Cinzel', Georgia, serif; }
+.jl li.file { border-top: 2px dashed var(--woodMid); padding-top: 8px; }
+.jl li.file b { font-style: normal; font-family: 'Cinzel', Georgia, serif; }
 .kic { width: 28px; height: 28px; flex: none; }
 .pausecard .row { margin-top: 14px; pointer-events: auto; }
 
 #touch.off { display: none !important; }
+
+/* stars -> sealed files (M20) */
+.goal { margin: 6px 0; font-weight: 800; font-size: 13px; }
+.select .goal { text-align: center; color: var(--warm); }
+.unlock { display: grid; justify-items: center; gap: 6px; margin: 10px 0; padding: 10px 12px; border: 3px dashed var(--woodMid); border-radius: 12px; background: var(--warm); }
+.unlock b { font-family: 'Cinzel', Georgia, serif; font-size: 18px; }
+.unlock span { font-style: italic; }
+
+/* end card on short screens (phone landscape): everything, including the buttons, fits without scrolling */
+#screens.on { place-items: safe center; touch-action: pan-y; }
+@media (max-height: 520px) {
+  .card.end { width: min(94vw, 720px); margin: 8px; padding: 8px 14px 12px; }
+  .card.end h1 { font-size: 26px; margin: 0; }
+  .card.end .eyebrow, .card.end .teaser { display: none; }
+  .card.end .stars { margin: 2px 0 4px; }
+  .card.end .star canvas { width: 40px; height: 40px; }
+  .card.end .stats { margin: 0; }
+  .card.end .stats dd { font-size: 14px; }
+  .card.end .stats em { display: inline; margin-left: 4px; }
+  .card.end .missed, .card.end .goal { margin: 3px 0; font-size: 12px; }
+  .card.end .unlock { grid-auto-flow: column; justify-content: center; align-items: center; gap: 10px; margin: 4px 0; padding: 4px 8px; }
+  .card.end .unlock b { font-size: 14px; }
+  .card.end .row { margin-top: 6px; }
+  .card.end .btn { padding: 6px 14px; font-size: 14px; }
+}

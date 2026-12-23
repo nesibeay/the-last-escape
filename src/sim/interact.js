@@ -2,6 +2,7 @@
 // optional chest (M18) and the secret stone (M19).
 import { TILE, SOLID } from './grid.js';
 import { computeTorchMasks, recomputeLit } from './light.js';
+import { losClear } from './los.js';
 import { investigate } from './warden.js';
 
 export function createAct() {
@@ -13,7 +14,23 @@ export function createMilo(start) {
 }
 
 export function createFlags() {
-  return { chestOpened: false, secretOpened: false };
+  return { chestOpened: false, secretOpened: false, miloHinted: false };
+}
+
+const SIDES = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+
+/** M19: an open tile beside the unopened secret stone that Alex can see from nearby (or null). */
+function hintSpot(sim, range) {
+  const s = sim.level.secret;
+  if (!s || sim.flags.secretOpened || sim.alex.hidden) return null;
+  const a = sim.alex;
+  if (Math.hypot(s.x + 0.5 - a.x, s.y + 0.5 - a.y) > range) return null;
+  for (const [dx, dy] of SIDES) {
+    const x = s.x + dx;
+    const y = s.y + dy;
+    if (!SOLID[sim.tiles[y * sim.w + x]] && losClear(sim.tiles, sim.w, sim.h, a.x, a.y, x + 0.5, y + 0.5)) return { x: x + 0.5, y: y + 0.5 };
+  }
+  return null;
 }
 
 /** Nearest thing Alex can interact with right now (writes into sim.act). */
@@ -205,7 +222,23 @@ function updateMilo(sim, dt) {
     if (M.timer <= 0) M.mode = 'return';
   } else if (M.mode === 'return') {
     if (moveTo(a.x, a.y, c.runSpeed)) M.mode = 'follow';
+  } else if (M.mode === 'hint') {
+    // stay at the stone until Alex wanders off or opens it
+    const s = sim.level.secret;
+    if (sim.flags.secretOpened || Math.hypot(s.x + 0.5 - a.x, s.y + 0.5 - a.y) > c.hintRange + 1) M.mode = 'return';
+    else moveTo(M.tx, M.ty, c.runSpeed);
   } else {
+    const spot = sim.t >= c.hintDelay ? hintSpot(sim, c.hintRange) : null;
+    if (spot) {
+      M.mode = 'hint';
+      M.tx = spot.x;
+      M.ty = spot.y;
+      if (!sim.flags.miloHinted) {
+        sim.flags.miloHinted = true;
+        sim.emit('miloHint', { x: spot.x, y: spot.y });
+      }
+      return;
+    }
     // follow a little behind Alex
     const bx = a.x - (a.fx || 0) * 0.75 + (a.fy ? 0.25 : 0);
     const by = a.y - (a.fy || 0) * 0.75 + (a.fx ? 0.25 : 0);

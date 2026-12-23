@@ -5,3 +5,6 @@ playwright-report/
 *.log
 .DS_Store
 tmp/
+
+# slides made for the presenter (shared by hand, not published)
+presentation/

@@ -14,8 +14,8 @@ export default {
     'I wrote the rules of this prison. Now they are written on me.',
   ],
   chestNote: {
-    title: 'A crumb-stained scrap',
-    text: 'Milo was here before me. Feed him and he will listen. He always knew the way out. \u2014 A.',
+    title: 'Experiment File 2: Night Transfers',
+    text: 'Subjects are moved once the torches burn low. The Warden is told they were released. He writes numbers, never names.',
   },
   teaser: {
     title: 'Level 3 \u00b7 The Dark Wing',

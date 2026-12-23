@@ -14,7 +14,9 @@
 - Stay out of the Warden's **lit cone**. The "?" above his head fills while he is unsure; when it is full he chases.
 - Hide in crates, barrels and bunks, snuff torches to make dark zones (he relights torches he walks past), and from Level 2 squeak so Milo the mouse lures him away.
 - There is no combat, no health and no lives: if he catches you the level restarts in about a second.
-- Optional: a chest (star + story note) and a **ghost** star for never being chased.
+- Hidden rewards: each level has a chest holding an **experiment file** (and a star). In Level 1 it is behind a secret stone, and Milo sniffs it out.
+- **Stars pay off:** escape, chest and never being chased give up to 9 stars; 3, 6 and 9 open sealed files about who Alex was.
+- **Primary mechanics:** navigating the maze and avoiding the Warden. **Secondary:** collecting keys and discovering hidden rewards.
 
 | Input | Keyboard | Touch |
 |---|---|---|
@@ -49,9 +51,9 @@ Every row has at least one automated test. `npm test` runs all of them.
 | M15 | Warden within 1.5 tiles of unlit torch | after 2 s he relights it | `M15 the Warden stops within 1.5 tiles of an unlit torch and relights it after 2 s` |
 | M16 | Alex in dark tile | Alex visible only within 1.2 tiles of the Warden | `M16 in a dark tile Alex is exposed only within 1.2 tiles of the Warden` |
 | M17 | Press SQUEAK (L2+; cooldown 8 s) | Milo runs to the tile 4 ahead; Warden within 8 tiles goes INVESTIGATE: walks there, looks 3 s, returns | `M17 SQUEAK: Milo runs 4 tiles ahead, a Warden within 8 tiles investigates, looks 3 s and returns; cooldown 8 s`<br>`M17 a Warden farther than 8 tiles ignores the squeak; chasing Warden ignores it too; L1 has no squeak` |
-| M18 | Press ACT at optional chest | chest opens once: star + story note | `M18 ACT at the chest opens it once: star + story note` |
-| M19 | Press ACT at secret passage stone (L1) | hidden wall opens to chest nook | `M19 ACT at the secret stone opens the wall to the nook` |
-| M20 | Level complete | stars: 1 = escape; 2 = + chest; 3 = + never reached CHASE ("ghost") | `M20 stars: 1 = escape, +1 chest, +1 ghost (never chased); progress is saved` |
+| M18 | Press ACT at optional chest | chest opens once: star + an experiment file about Subject 27 | `M18 ACT at the chest opens it once: star + story note` |
+| M19 | Press ACT at secret passage stone (L1) | hidden wall opens to the chest nook; Milo sniffs out the stone | `M19 ACT at the secret stone opens the wall to the nook`<br>`M19 Milo sniffs out the secret stone: only nearby, after the first seconds, once announced` |
+| M20 | Level complete | stars: escape, + chest, + never chased (they add up across runs); 3 / 6 / 9 stars open sealed story files | `M20 sealed files open at 3, 6 and 9 total stars; goals add up across runs`<br>`M20 stars: 1 = escape, +1 chest, +1 ghost (never chased); progress is saved` |
 
 Also tested: patrol route and corner pauses, determinism (same seed + inputs give the same state), the level validator (every key and the exit reachable), a **solver bot that completes Levels 1-3** without being caught, audio event coverage, the PWA files, and the palette lint.
 

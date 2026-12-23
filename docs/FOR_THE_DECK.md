@@ -6,7 +6,7 @@
 A top-down stealth-maze game where **light is the guard's eyes**: you can only be seen if you are in the Warden's vision cone *and* standing in light, so darkness is your weapon and you can snuff the torches.
 
 ## The story in three lines
-Alex wakes in a fortress prison with no memory. Every key you find unlocks a flashback, and the clues say Alex once *worked* here: "Twenty-Seven" is a page number in the ledger, not a prisoner number. The Warden's line: "Back in your cell, Twenty-Seven."
+Alex wakes in a fortress prison with no memory. Every key you find unlocks a flashback, and the clues say Alex once *worked* here: "Twenty-Seven" is a page number in the ledger, not a prisoner number. The Warden's line: "Back to your cell, number 27."
 
 ## The twist, in one picture
 Visible = **in the cone** AND **in light**. (Slide idea: left, Alex in the cone but in shadow, safe. Right, Alex in the cone and in torchlight, the "?" fills.) Screenshot: `docs/screens/05-l1-mechanics-view.png`.
@@ -20,7 +20,10 @@ Visible = **in the cone** AND **in light**. (Slide idea: left, Alex in the cone 
 6. **Hide:** crates, barrels and bunks hide you, but do not hide where he is about to search.
 7. **Snuff the torch:** hold the button to put out a torch and make a dark zone; he relights torches he walks past, so darkness is temporary.
 8. **Squeak (from Level 2):** Milo the mouse runs ahead and lures the Warden away.
-(Bonus: an optional chest with a story note, and stars for escaping, the chest, and never being chased.)
+Primary mechanics: maze navigation and avoiding the Warden. Secondary: collecting keys and discovering hidden rewards.
+
+## Why collect stars
+Each level gives up to 3 stars (escape, chest, never chased). Chests hold **experiment files** about Subject 27. Totals of 3, 6 and 9 stars open **sealed files** that reveal who Alex was.
 
 ## The 20-level map (4 acts; Levels 1-3 are playable now)
 | Act | Levels | Theme | New ideas |
