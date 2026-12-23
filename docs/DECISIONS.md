@@ -49,3 +49,6 @@ Where the brief was unclear I chose the simplest option and recorded it here. Ne
 - **Art overrides** are opt-in (`CONFIG.render.overrides`), so the default build never requests a file that does not exist.
 - **Deployed load time** is measured as the median of three cold-cache loads, because a single run on a shared machine varied between 1 s and 7 s.
 - **Demo video** is a WebM (Playwright's native format) rather than MP4, to avoid an encoding dependency.
+
+## Moodboard page (23 Dec)
+The course card asks for an online moodboard. `moodboard/` is a static page of free-licence reference images from Wikimedia Commons, credited on the page. It is the one place with image files: it is not part of the game, is not loaded by it and is not precached for offline play.

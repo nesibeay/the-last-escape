@@ -9,6 +9,8 @@
 
 ![The Last Escape contact sheet](docs/screens/contact-sheet.png)
 
+Moodboard: <https://nesibeay.github.io/the-last-escape/moodboard/> (reference image credits are on the page).
+
 ## How to play
 - Collect the **3 keys**, then reach the **exit door**. Each key triggers a one-line flashback (saved in the Journal): Alex once worked here.
 - Stay out of the Warden's **lit cone**. The "?" above his head fills while he is unsure; when it is full he chases.
